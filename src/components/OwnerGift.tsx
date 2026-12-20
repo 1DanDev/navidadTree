@@ -1,0 +1,30 @@
+import { useState } from 'react'
+
+export interface FullGift {
+  id: string; sender_name: string; kind: string; text_content: string | null
+  media_url: string | null; wrap_color: string; created_at: string
+}
+
+export function OwnerGift({ gift, onClose, onDelete }: { gift: FullGift; onClose: () => void; onDelete: () => void }) {
+  const [sure, setSure] = useState(false)
+  return (
+    <div className="modal-back" onClick={onClose}>
+      <div className="modal opened" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" style={{ borderTopColor: gift.wrap_color }}>
+        <button className="close" onClick={onClose} aria-label="Cerrar">×</button>
+        <p className="sub">De parte de</p>
+        <h2>{gift.sender_name}</h2>
+        <div className="gift-content">
+          {(gift.kind === 'message' || gift.kind === 'preset') && <blockquote className="preset-card">{gift.text_content}</blockquote>}
+          {(gift.kind === 'photo' || gift.kind === 'drawing') && gift.media_url && <img src={gift.media_url} alt={`Regalo de ${gift.sender_name}`} />}
+          {gift.kind === 'voice' && gift.media_url && <audio controls autoPlay src={gift.media_url} />}
+        </div>
+        <p className="hint">{new Date(gift.created_at).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' })}</p>
+        {sure ? (
+          <div className="row"><span className="hint">¿Seguro? No se puede deshacer.</span>
+            <button className="ghost danger" onClick={onDelete}>Sí, borrar</button>
+            <button className="ghost" onClick={() => setSure(false)}>No</button></div>
+        ) : <button className="ghost danger" onClick={() => setSure(true)}>Borrar regalo</button>}
+      </div>
+    </div>
+  )
+}
