@@ -10,11 +10,11 @@ interface Props { url: string; owner: string; cfg: TreeConfig; gifts: GiftBox[];
 
 // Regalos de muestra para que la imagen siempre tenga algunos.
 const SAMPLE: GiftBox[] = [
-  { id: 's1-muestra', wrap_color: '#c0392b', sender_name: '', wrap_style: 'stripes', size: 0.6 },
-  { id: 's2-muestra', wrap_color: '#1e88e5', sender_name: '', wrap_style: 'dots', size: 0.3 },
-  { id: 's3-muestra', wrap_color: '#2e8b57', sender_name: '', wrap_style: 'solid', size: 0.8 },
-  { id: 's4-muestra', wrap_color: '#8e44ad', sender_name: '', wrap_style: 'kraft', size: 0.4 },
-  { id: 's5-muestra', wrap_color: '#f4c430', sender_name: '', wrap_style: 'ugly', size: 0.5 },
+  { id: 's1-muestra', wrap_color: '#c0392b', sender_name: '', wrap_style: 'stripes', size: 0.6, shape: 'tall' },
+  { id: 's2-muestra', wrap_color: '#1e88e5', sender_name: '', wrap_style: 'dots', size: 0.4, shape: 'bear', ribbon_color: '#c0392b' },
+  { id: 's3-muestra', wrap_color: '#2e8b57', sender_name: '', wrap_style: 'solid', size: 0.8, shape: 'fancy' },
+  { id: 's4-muestra', wrap_color: '#8e44ad', sender_name: '', wrap_style: 'kraft', size: 0.4, shape: 'bag', ribbon_color: '#c0392b' },
+  { id: 's5-muestra', wrap_color: '#f4c430', sender_name: '', wrap_style: 'ugly', size: 0.5, shape: 'round' },
 ]
 
 /** Prepara la imagen para la historia y explica cómo pegar el enlace antes de abrir Instagram. */
@@ -65,12 +65,12 @@ export function ShareSheet({ url, owner, cfg, gifts, tz, ownerUrl, onClose }: Pr
           <ol className="steps">
             <li>Elige <b>Instagram</b> y luego <b>Historia</b>.</li>
             <li>Toca el icono de stickers y elige <b>Enlace</b>.</li>
-            <li><b>Pega</b> el enlace y ponlo sobre el círculo que dice <b>link</b>.</li>
+            <li><b>Pega</b> el enlace y ponlo sobre el botón gris que dice <b>link</b>.</li>
           </ol>
           <p className="hint">Instagram no deja que una página ponga el enlace sola, por eso se copia para que lo pegues.</p>
         </div>
         <button className="primary big" disabled={!img} onClick={shareStory}>↗ Copiar enlace y compartir</button>
-        {copied && <p className="copied" role="status">✓ Link copiado al portapapeles<br /><small>Pégalo en el sticker "Enlace", sobre el círculo que dice link.</small></p>}
+        {copied && <p className="copied" role="status">✓ Link copiado al portapapeles<br /><small>Pégalo en el sticker "Enlace", sobre el botón gris que dice link.</small></p>}
 
         <div className="row">
           <button className="ghost" onClick={async () => { setCopied(await copyText(url)) }}>⧉ Solo copiar enlace</button>

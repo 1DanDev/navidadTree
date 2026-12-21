@@ -117,6 +117,13 @@ export function isLight(hexColor: string) {
 export type WrapStyle = 'solid' | 'stripes' | 'dots' | 'kraft' | 'ugly'
 export const WRAP_STYLES: [WrapStyle, string][] = [['solid', 'Lisa'], ['stripes', 'Rayas'], ['dots', 'Lunares'], ['kraft', 'Papel kraft'], ['ugly', 'Mal envuelto']]
 
+export type GiftShape = 'box' | 'tall' | 'flat' | 'round' | 'fancy' | 'heart' | 'bag' | 'guitar' | 'bear' | 'ball'
+export const GIFT_SHAPES: [GiftShape, string][] = [
+  ['box', 'Caja'], ['tall', 'Alta'], ['flat', 'Baja'], ['round', 'Redonda'], ['fancy', 'Caja bonita'], ['heart', 'Corazón'],
+  ['bag', 'Bolsa'], ['guitar', 'Guitarra'], ['bear', 'Oso'], ['ball', 'Pelota'],
+]
+export const RIBBON_COLORS = ['#f4c430', '#ffffff', '#c0392b', '#2e8b57', '#1e88e5', '#ff7eb6', '#8e44ad', '#111111']
+
 /** Cielo según la hora local de quien ve el árbol. */
 export function skyFor(bg: string, date = new Date()): { css: string; light: boolean; key: string } {
   if (bg !== 'auto') return { css: bg, light: isLight(bg), key: bg }

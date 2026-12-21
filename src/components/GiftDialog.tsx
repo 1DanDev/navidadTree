@@ -1,5 +1,5 @@
 import { lazy, Suspense, useRef, useState } from 'react'
-import { WRAP_COLORS, WRAP_STYLES, type WrapStyle } from '../lib/config'
+import { GIFT_SHAPES, RIBBON_COLORS, WRAP_COLORS, WRAP_STYLES, type GiftShape, type WrapStyle } from '../lib/config'
 import { savedName, saveName, visitorId } from '../lib/local'
 import { compressPhoto, exportCanvas, extFor, MAX_BYTES } from '../lib/media'
 import { PRESET_LABELS, randomPreset, type PresetStyle } from '../lib/presets'
@@ -21,6 +21,8 @@ export function GiftDialog({ slug, treeId, ownerName, mediaOpen, onClose, onSent
   const [name, setName] = useState(savedName())
   const [wrap, setWrap] = useState(WRAP_COLORS[Math.floor(Math.random() * WRAP_COLORS.length)])
   const [wrapStyle, setWrapStyle] = useState<WrapStyle>('solid')
+  const [shape, setShape] = useState<GiftShape>('box')
+  const [ribbon, setRibbon] = useState('#f4c430')
   const [text, setText] = useState('')
   const [style, setStyle] = useState<PresetStyle>('lindas')
   const [preset, setPreset] = useState(() => randomPreset('lindas'))
@@ -82,7 +84,7 @@ export function GiftDialog({ slug, treeId, ownerName, mediaOpen, onClose, onSent
         p_slug: slug, p_sender: name.trim().slice(0, 30), p_visitor: visitorId(), p_kind: kind,
         p_text: content, p_media_path: path, p_wrap: wrap,
       }
-      let { error: e } = await supabase.rpc('add_gift', { ...args, p_style: wrapStyle, p_size: size })
+      let { error: e } = await supabase.rpc('add_gift', { ...args, p_style: wrapStyle, p_size: size, p_shape: shape, p_ribbon: ribbon })
       // Si la base de datos aún no tiene envolturas y tamaños, guarda el regalo sin ellos.
       if (e && /function|schema cache/i.test(e.message)) ({ error: e } = await supabase.rpc('add_gift', args))
       if (e) throw new Error(e.message)
@@ -143,15 +145,20 @@ export function GiftDialog({ slug, treeId, ownerName, mediaOpen, onClose, onSent
           <input value={name} maxLength={30} onChange={(e) => setName(e.target.value)} placeholder="¿Quién lo manda?" />
         </label>
 
-        <h4>Envoltura</h4>
+        <h4>Forma</h4>
         <Suspense fallback={<div className="gift-preview" />}>
-          <GiftPreview color={wrap} style={wrapStyle} size={previewSize} />
+          <GiftPreview color={wrap} style={wrapStyle} size={previewSize} shape={shape} ribbon={ribbon} />
         </Suspense>
+        <div className="chips">
+          {GIFT_SHAPES.map(([k, l]) => <button key={k} className={shape === k ? 'on' : ''} onClick={() => setShape(k)}>{l}</button>)}
+        </div>
+        <h4>Envoltura</h4>
         <div className="chips">
           {WRAP_STYLES.map(([s, l]) => <button key={s} className={wrapStyle === s ? 'on' : ''} onClick={() => setWrapStyle(s)}>{l}</button>)}
         </div>
-        {wrapStyle !== 'kraft' && <ColorRow colors={WRAP_COLORS} value={wrap} onChange={setWrap} />}
-        {wrapStyle === 'kraft' && <><p className="hint">Color del listón</p><ColorRow colors={WRAP_COLORS} value={wrap} onChange={setWrap} /></>}
+        {wrapStyle !== 'kraft' && <><p className="hint">Color del papel</p><ColorRow colors={WRAP_COLORS} value={wrap} onChange={setWrap} /></>}
+        <p className="hint">Color del listón</p>
+        <ColorRow colors={RIBBON_COLORS} value={ribbon} onChange={setRibbon} />
 
         {error && <p className="error">{error}</p>}
         <button className="primary big" disabled={busy} onClick={send}>

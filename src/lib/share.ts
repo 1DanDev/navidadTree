@@ -42,16 +42,17 @@ export async function storyImage(treeCanvas: HTMLCanvasElement, opts: { owner: s
   ctx.fillStyle = red
   ctx.font = `700 64px ${TITLE_FONT}`
   ctx.fillText('Déjame un regalo aquí', 70, 1560, W - 140)
-  // Círculo "link": ahí va el sticker de enlace.
-  ctx.fillStyle = '#c0392b'
-  ctx.beginPath(); ctx.arc(70 + 60, 1720, 60, 0, Math.PI * 2); ctx.fill()
+  // Botón gris "link": ahí va el sticker de enlace.
+  ctx.fillStyle = '#9a9a9a'
+  roundRect(ctx, 70, 1665, 210, 84, 42); ctx.fill()
   ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'
-  ctx.font = `700 34px ${TITLE_FONT}`
-  ctx.fillText('link', 130, 1722)
+  ctx.font = `700 38px ${TITLE_FONT}`
+  ctx.fillText('link', 175, 1709)
 
   ctx.textAlign = 'right'
-  ctx.font = `400 26px ${TITLE_FONT}`
-  ctx.globalAlpha = 0.55
+  ctx.fillStyle = dark
+  ctx.font = `400 30px ${TITLE_FONT}`
+  ctx.globalAlpha = 0.8
   ctx.fillText('Danidad · by Richi', W - 70, 1850)
   ctx.globalAlpha = 1
   return new Promise<Blob>((res) => c.toBlob((b) => res(b!), 'image/png'))
