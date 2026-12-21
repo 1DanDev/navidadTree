@@ -1,12 +1,11 @@
-const TITLE_FONT = "'Mountains of Christmas', Georgia, serif"
-const UI_FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"
+const TITLE_FONT = "'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace"
 
 /**
  * Imagen vertical para la historia (1080×1920): fondo blanco, el árbol con su plataforma completa
  * y los textos repartidos (fecha arriba, días en la esquina, "Déjame un regalo" abajo a la izquierda).
  */
 export async function storyImage(treeCanvas: HTMLCanvasElement, opts: { owner: string; url: string; days: number }) {
-  try { await document.fonts.load(`700 100px ${TITLE_FONT}`) } catch { /* sin fuente, usa la de respaldo */ }
+  try { await Promise.all([document.fonts.load(`700 80px ${TITLE_FONT}`), document.fonts.load(`400 30px ${TITLE_FONT}`)]) } catch { /* sin fuente, usa la de respaldo */ }
   const W = 1080, H = 1920
   const c = document.createElement('canvas')
   c.width = W; c.height = H
@@ -19,10 +18,10 @@ export async function storyImage(treeCanvas: HTMLCanvasElement, opts: { owner: s
   ctx.textBaseline = 'middle'
   ctx.textAlign = 'left'
   ctx.fillStyle = dark
-  ctx.font = `500 40px ${UI_FONT}`
+  ctx.font = `400 34px ${TITLE_FONT}`
   ctx.fillText('Se abren el 25 de diciembre', 70, 120)
   const daysText = opts.days > 1 ? `Faltan ${opts.days} días` : opts.days === 1 ? 'Falta 1 día' : '¡Ya es Navidad!'
-  ctx.font = `700 32px ${UI_FONT}`
+  ctx.font = `700 28px ${TITLE_FONT}`
   const dw = ctx.measureText(daysText).width + 44
   ctx.fillStyle = '#c0392b'
   roundRect(ctx, W - 70 - dw, 92, dw, 56, 28); ctx.fill()
@@ -32,7 +31,7 @@ export async function storyImage(treeCanvas: HTMLCanvasElement, opts: { owner: s
   // Título en una sola tipografía.
   ctx.fillStyle = red
   ctx.textAlign = 'center'
-  fitText(ctx, `El árbol de ${opts.owner}`, W / 2, 300, W - 120, 120, TITLE_FONT)
+  fitText(ctx, `El árbol de ${opts.owner}`, W / 2, 300, W - 120, 84, TITLE_FONT)
 
   // El árbol (canvas transparente, cuadrado), con la plataforma completa.
   const size = 1100
@@ -41,10 +40,10 @@ export async function storyImage(treeCanvas: HTMLCanvasElement, opts: { owner: s
   // Abajo a la izquierda: invitación y enlace.
   ctx.textAlign = 'left'
   ctx.fillStyle = red
-  ctx.font = `700 92px ${TITLE_FONT}`
+  ctx.font = `700 64px ${TITLE_FONT}`
   ctx.fillText('Déjame un regalo aquí', 70, 1560, W - 140)
   const pretty = opts.url.replace(/^https?:\/\//, '')
-  ctx.font = `600 36px ui-monospace, Menlo, Consolas, monospace`
+  ctx.font = `400 34px ${TITLE_FONT}`
   const lw = Math.min(W - 140, ctx.measureText(pretty).width + 56)
   ctx.fillStyle = 'rgba(155,28,44,0.08)'
   roundRect(ctx, 70, 1640, lw, 70, 35); ctx.fill()
@@ -52,7 +51,7 @@ export async function storyImage(treeCanvas: HTMLCanvasElement, opts: { owner: s
   ctx.fillText(pretty, 98, 1676, lw - 56)
 
   ctx.textAlign = 'right'
-  ctx.font = `600 30px ${UI_FONT}`
+  ctx.font = `400 26px ${TITLE_FONT}`
   ctx.globalAlpha = 0.55
   ctx.fillText('Danidad · by Richi', W - 70, 1850)
   ctx.globalAlpha = 1
