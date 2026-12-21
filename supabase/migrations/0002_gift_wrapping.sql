@@ -37,6 +37,7 @@ begin
   returning id into v_id;
   return v_id;
 end $$;
+revoke execute on function public.add_gift(text, text, text, text, text, text, text, text, real, text, text) from public;
 grant execute on function public.add_gift(text, text, text, text, text, text, text, text, real, text, text) to anon, authenticated;
 
 create or replace function public.get_tree(p_slug text) returns json
