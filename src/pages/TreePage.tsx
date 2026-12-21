@@ -7,7 +7,7 @@ import { GiftDialog } from '../components/GiftDialog'
 import { OwnerGift, type FullGift } from '../components/OwnerGift'
 import { ShareSheet } from '../components/ShareSheet'
 import { normalizeConfig, ownerName, skyFor, type TreeConfig } from '../lib/config'
-import { creatorKey, getOwnerSecret, markClaimed, ownerCode, removeOwnerSecret, saveOwnerSecret, saveTreeName, wasClaimed } from '../lib/local'
+import { creatorKey, getOwnerSecret, markClaimed, removeOwnerSecret, saveOwnerSecret, saveTreeName, wasClaimed } from '../lib/local'
 import { msUntilChristmas } from '../lib/time'
 import { copyText } from '../lib/share'
 import { supabase } from '../lib/supabase'
@@ -94,7 +94,7 @@ export default function TreePage() {
     }
     const g = tree.gifts.find((x) => x.id === id)
     if (g?.shown) return openShown(g.id)
-    setToast(`Regalo de ${g?.sender_name ?? 'alguien'}. Solo ${owner} lo puede abrir.`)
+    setToast(`Solo ${owner} puede abrir este regalo.`)
   }
 
   // Regalo que el dueño decidió mostrar: cualquiera lo puede abrir.
@@ -155,10 +155,9 @@ export default function TreePage() {
                 <button className="ghost" onClick={() => setGiftOpen(true)}>+ Dejarme un regalo</button>
               </div>
               <details className="owner-link">
-                <summary>Mi código de dueño</summary>
-                <p className="hint">Con este código entras a tu árbol y ves tus regalos desde otro celular o compu (en la portada, "Entrar con mi código"). No se lo des a nadie.</p>
-                <code className="code">{ownerCode(tree.slug, secret!)}</code>
-                <button className="ghost" onClick={async () => { await copyText(ownerCode(tree.slug, secret!)); setToast('Código copiado. Guárdalo en un lugar seguro.') }}>Copiar mi código</button>
+                <summary>Mi enlace privado</summary>
+                <p className="hint">Este navegador ya sabe que el árbol es tuyo. Si algún día lo abres en otro celular o compu, entra con este enlace y ahí también verás tus regalos (si no, te tratará como visitante). No se lo pases a nadie.</p>
+                <button className="ghost" onClick={async () => { await copyText(`${url}#k=${secret}`); setToast('Enlace privado copiado. Guárdalo en tus notas.') }}>Copiar mi enlace privado</button>
               </details>
             </>
           )

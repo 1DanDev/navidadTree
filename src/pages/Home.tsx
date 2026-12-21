@@ -22,10 +22,10 @@ export default function Home() {
   const enter = () => {
     if (isCreatorCode(code)) {
       saveCreatorKey(code.trim().toLowerCase()); setCode('')
-      return setCodeOk('Modo creador activado en este navegador. Al abrir tus árboles verás sus regalos antes del 25.')
+      return setCodeOk('Modo creador activado en este navegador. Tus árboles muestran sus regalos desde ya.')
     }
     const c = parseOwnerCode(code)
-    if (!c) return setCodeErr('Ese código no se ve bien. Pega el código completo o tu enlace de dueño.')
+    if (!c) return setCodeErr('Ese enlace no se ve bien. Pega tu enlace privado completo.')
     saveOwnerSecret(c.slug, c.secret)
     nav(`/t/${c.slug}`)
   }
@@ -68,9 +68,9 @@ export default function Home() {
           </div>
         )}
         <details className="owner-link">
-          <summary>Entrar con mi código</summary>
-          <p className="hint">¿Creaste tu árbol en otro celular o compu? Pega tu código de dueño (o tu enlace de dueño) para ver tus regalos aquí.</p>
-          <input className="code-input" value={code} onChange={(e) => { setCode(e.target.value); setCodeErr(null) }} placeholder="abc1234-…" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
+          <summary>¿Ya tienes árbol? Ábrelo con tu enlace privado</summary>
+          <p className="hint">Si creaste tu árbol en otro celular o compu, pega aquí tu enlace privado para ver tus regalos en este.</p>
+          <input className="code-input" value={code} onChange={(e) => { setCode(e.target.value); setCodeErr(null) }} placeholder="https://…/t/…#k=…" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
           {codeErr && <p className="error">{codeErr}</p>}
           {codeOk && <p className="ok">{codeOk}</p>}
           <button className="ghost" onClick={enter}>Entrar</button>

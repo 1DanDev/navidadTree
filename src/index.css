@@ -141,3 +141,4 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .show-toggle { display: flex; gap: 10px; align-items: center; font-size: 15px; padding: 10px 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); cursor: pointer; }
 .show-toggle input { width: 20px; height: 20px; accent-color: #e63946; }
 .shown-title { margin: 14px 0 6px; text-align: center; }
+.gift-tag { background: #fff; color: #1b1b1b; font: 700 13px 'JetBrains Mono', ui-monospace, monospace; padding: 6px 10px; border-radius: 10px; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.3); pointer-events: none; }

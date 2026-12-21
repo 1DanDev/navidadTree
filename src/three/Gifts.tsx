@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { Html } from '@react-three/drei'
+import { useEffect, useMemo, useState } from 'react'
 import * as THREE from 'three'
 import { GIFT_SHAPES, type GiftShape, type WrapStyle } from '../lib/config'
 import { seeded } from './rng'
@@ -244,6 +245,8 @@ export function Box({ g, onPick }: { g: GiftBox; onPick?: (id: string) => void }
 
 /** Cajas de regalo sobre la plataforma, alrededor del árbol (más hacia el frente). */
 export function Gifts({ gifts, onPick }: { gifts: GiftBox[]; onPick?: (id: string) => void }) {
+  const [tag, setTag] = useState<string | null>(null)
+  useEffect(() => { if (!tag) return; const t = setTimeout(() => setTag(null), 3500); return () => clearTimeout(t) }, [tag])
   const layout = useMemo(() => gifts.map((g, i) => {
     const r = seeded(g.id + 'p')
     const ringIdx = i < 9 ? 0 : i < 22 ? 1 : 2
@@ -257,7 +260,17 @@ export function Gifts({ gifts, onPick }: { gifts: GiftBox[]; onPick?: (id: strin
   }), [gifts])
   return (
     <group>
-      {layout.map(({ g, pos }) => <group key={g.id} position={pos}><Box g={g} onPick={onPick} /></group>)}
+      {layout.map(({ g, pos }) => (
+        <group key={g.id} position={pos}>
+          <Box g={g} onPick={(id) => { setTag(id); onPick?.(id) }} />
+          {tag === g.id && g.sender_name && (
+            // Etiqueta "De: …" arriba del regalo que tocaron.
+            <Html position={[0, giftHeight((g.shape ?? 'box') as GiftShape, g.size) + 0.03, 0]} center zIndexRange={[20, 0]}>
+              <div className="gift-tag">De: {g.sender_name}</div>
+            </Html>
+          )}
+        </group>
+      ))}
     </group>
   )
 }

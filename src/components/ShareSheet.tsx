@@ -78,9 +78,9 @@ export function ShareSheet({ url, owner, cfg, gifts, tz, ownerUrl, onClose }: Pr
         </div>
         {msg && <p className="ok">{msg}</p>}
         <details className="owner-link">
-          <summary>Tu enlace de dueño (para abrir tus regalos desde otro celular)</summary>
-          <p className="hint">No lo compartas: quien lo tenga puede ver tus regalos.</p>
-          <button className="ghost" onClick={async () => { await copyText(ownerUrl); setMsg('Enlace de dueño copiado. Guárdalo en un lugar seguro.') }}>Copiar enlace de dueño</button>
+          <summary>Tu enlace privado (solo para ti)</summary>
+          <p className="hint">No es el de la historia. Sirve para ver tus regalos si abres tu árbol en otro celular o compu. No lo compartas.</p>
+          <button className="ghost" onClick={async () => { await copyText(ownerUrl); setMsg('Enlace privado copiado. Guárdalo en tus notas.') }}>Copiar enlace privado</button>
         </details>
       </div>
     </div>
