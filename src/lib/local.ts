@@ -60,3 +60,8 @@ export function markClaimed(slug: string) {
   try { l = JSON.parse(localStorage.getItem(CLAIMED_KEY) || '[]') } catch { /* vacío */ }
   localStorage.setItem(CLAIMED_KEY, JSON.stringify([...new Set([...l, slug])]))
 }
+
+/** Código corto de dueño: 12 letras/números. Se muestra como XXXX-XXXX-XXXX. */
+export function normalizeCode(t: string) { return t.toUpperCase().replace(/[^0-9A-Z]/g, '') }
+export function isShortCode(secret: string) { return /^[0-9A-Z]{12}$/.test(secret) }
+export function formatCode(secret: string) { return isShortCode(secret) ? secret.match(/.{4}/g)!.join('-') : secret }

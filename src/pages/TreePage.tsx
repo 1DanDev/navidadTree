@@ -6,8 +6,9 @@ import { Footer } from '../components/Footer'
 import { GiftDialog } from '../components/GiftDialog'
 import { OwnerGift, type FullGift } from '../components/OwnerGift'
 import { ShareSheet } from '../components/ShareSheet'
+import { KeySheet } from '../components/KeySheet'
 import { normalizeConfig, ownerName, skyFor, type TreeConfig } from '../lib/config'
-import { creatorKey, getOwnerSecret, markClaimed, removeOwnerSecret, saveOwnerSecret, saveTreeName, wasClaimed } from '../lib/local'
+import { creatorKey, formatCode, getOwnerSecret, isShortCode, markClaimed, removeOwnerSecret, saveOwnerSecret, saveTreeName, wasClaimed } from '../lib/local'
 import { msUntilChristmas } from '../lib/time'
 import { copyText } from '../lib/share'
 import { supabase } from '../lib/supabase'
@@ -27,7 +28,8 @@ export default function TreePage() {
   const [ownerGifts, setOwnerGifts] = useState<FullGift[]>([])
   const [giftOpen, setGiftOpen] = useState(false)
   const [sent, setSent] = useState(false)
-  const [share, setShare] = useState(params.get('nuevo') === '1')
+  const [keyOpen, setKeyOpen] = useState(params.get('nuevo') === '1')
+  const [share, setShare] = useState(false)
   const [opened, setOpened] = useState<FullGift | null>(null)
   const [toast, setToast] = useState<string | null>(null)
   const [editing, setEditing] = useState(false)
@@ -37,8 +39,8 @@ export default function TreePage() {
 
   // Enlace privado: /slug#k=clave (o /t/slug#k=clave) → se guarda en este celular y se quita de la barra.
   useEffect(() => {
-    const m = location.hash.match(/k=([0-9a-f]{48})/)
-    if (m) { saveOwnerSecret(slug, m[1]); setSecret(m[1]); history.replaceState(null, '', location.pathname) }
+    const m = location.hash.match(/k=([0-9a-f]{48}|[0-9A-Za-z]{12})(?![0-9A-Za-z])/)
+    if (m) { const k = m[1].length === 12 ? m[1].toUpperCase() : m[1]; saveOwnerSecret(slug, k); setSecret(k); history.replaceState(null, '', location.pathname) }
   }, [slug])
 
   const load = useCallback(async () => {
@@ -155,9 +157,13 @@ export default function TreePage() {
                 <button className="ghost" onClick={() => setGiftOpen(true)}>+ Dejarme un regalo</button>
               </div>
               <details className="owner-link">
-                <summary>Mi enlace privado</summary>
-                <p className="hint">Este navegador ya sabe que el árbol es tuyo. Si algún día lo abres en otro celular o compu, entra con este enlace y ahí también verás tus regalos (si no, te tratará como visitante). No se lo pases a nadie.</p>
-                <button className="ghost" onClick={async () => { await copyText(`${url}#k=${secret}`); setToast('Enlace privado copiado. Guárdalo en tus notas.') }}>Copiar mi enlace privado</button>
+                <summary>Mi código</summary>
+                <p className="hint">Es la llave de tu árbol. Si abres la página en otro navegador o celular, entra a la portada, toca "¿Ya creaste tu árbol?" y escríbelo. No se lo des a nadie.</p>
+                {isShortCode(secret!) ? <code className="code big-code">{formatCode(secret!)}</code> : null}
+                <button className="ghost" onClick={async () => {
+                  await copyText(isShortCode(secret!) ? formatCode(secret!) : `${url}#k=${secret}`)
+                  setToast(isShortCode(secret!) ? 'Código copiado. Guárdalo en tus notas.' : 'Enlace privado copiado. Guárdalo en tus notas.')
+                }}>{isShortCode(secret!) ? 'Copiar mi código' : 'Copiar mi enlace privado'}</button>
               </details>
             </>
           )
@@ -193,8 +199,9 @@ export default function TreePage() {
           onSent={() => { setGiftOpen(false); setSent(!isOwner); load(); if (isOwner) setToast('Regalo agregado') }}
         />
       )}
+      {keyOpen && isOwner && <KeySheet secret={secret!} url={url} onClose={() => { setKeyOpen(false); setShare(true) }} />}
       {share && isOwner && (
-        <ShareSheet url={url} owner={owner} cfg={cfg} gifts={tree.gifts} tz={tree.tz} ownerUrl={`${url}#k=${secret}`}
+        <ShareSheet url={url} owner={owner} cfg={cfg} gifts={tree.gifts} tz={tree.tz}
           onClose={() => { setShare(false); if (params.get('nuevo')) setParams({}, { replace: true }) }} />
       )}
       {listOpen && (
