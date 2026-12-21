@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Customizer } from '../components/Customizer'
 import { Footer } from '../components/Footer'
 import { DEFAULT_CONFIG, skyFor, type TreeConfig } from '../lib/config'
-import { myTrees, parseOwnerCode, saveOwnerSecret } from '../lib/local'
+import { isCreatorCode, myTrees, parseOwnerCode, saveCreatorKey, saveOwnerSecret } from '../lib/local'
 import { supabase } from '../lib/supabase'
 import { userTz } from '../lib/time'
 
@@ -18,7 +18,12 @@ export default function Home() {
   const mine = myTrees()
   const [code, setCode] = useState('')
   const [codeErr, setCodeErr] = useState<string | null>(null)
+  const [codeOk, setCodeOk] = useState<string | null>(null)
   const enter = () => {
+    if (isCreatorCode(code)) {
+      saveCreatorKey(code.trim().toLowerCase()); setCode('')
+      return setCodeOk('Modo creador activado en este navegador. Al abrir tus árboles verás sus regalos antes del 25.')
+    }
     const c = parseOwnerCode(code)
     if (!c) return setCodeErr('Ese código no se ve bien. Pega el código completo o tu enlace de dueño.')
     saveOwnerSecret(c.slug, c.secret)
@@ -67,6 +72,7 @@ export default function Home() {
           <p className="hint">¿Creaste tu árbol en otro celular o compu? Pega tu código de dueño (o tu enlace de dueño) para ver tus regalos aquí.</p>
           <input className="code-input" value={code} onChange={(e) => { setCode(e.target.value); setCodeErr(null) }} placeholder="abc1234-…" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
           {codeErr && <p className="error">{codeErr}</p>}
+          {codeOk && <p className="ok">{codeOk}</p>}
           <button className="ghost" onClick={enter}>Entrar</button>
         </details>
         <Footer />

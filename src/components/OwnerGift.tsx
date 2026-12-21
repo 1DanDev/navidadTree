@@ -2,7 +2,7 @@ import { useState } from 'react'
 
 export interface FullGift {
   id: string; sender_name: string; kind: string; text_content: string | null
-  media_url: string | null; wrap_color: string; created_at: string
+  media_url: string | null; wrap_color: string; created_at: string; locked?: boolean
 }
 
 export function OwnerGift({ gift, onClose, onDelete }: { gift: FullGift; onClose: () => void; onDelete: () => void }) {
@@ -13,11 +13,12 @@ export function OwnerGift({ gift, onClose, onDelete }: { gift: FullGift; onClose
         <button className="close" onClick={onClose} aria-label="Cerrar">×</button>
         <p className="sub">De parte de</p>
         <h2>{gift.sender_name}</h2>
-        <div className="gift-content">
+        {gift.locked && <p className="preset-card locked-card">Este regalo se abre el 25 de diciembre.</p>}
+        {!gift.locked && <div className="gift-content">
           {(gift.kind === 'message' || gift.kind === 'preset') && <blockquote className="preset-card">{gift.text_content}</blockquote>}
           {(gift.kind === 'photo' || gift.kind === 'drawing') && gift.media_url && <img src={gift.media_url} alt={`Regalo de ${gift.sender_name}`} />}
           {gift.kind === 'voice' && gift.media_url && <audio controls autoPlay src={gift.media_url} />}
-        </div>
+        </div>}
         <p className="hint">{new Date(gift.created_at).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' })}</p>
         {sure ? (
           <div className="row"><span className="hint">¿Seguro? No se puede deshacer.</span>

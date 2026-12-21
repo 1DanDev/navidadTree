@@ -45,3 +45,18 @@ export function visitorId(): string {
 }
 export function savedName(): string { return localStorage.getItem('treepass:name') || '' }
 export function saveName(n: string) { localStorage.setItem('treepass:name', n) }
+
+// Clave de creador de la app: deja ver antes del 25 los regalos de tus propios árboles.
+const CREATOR_KEY = 'treepass:creator'
+export function creatorKey(): string | null { return localStorage.getItem(CREATOR_KEY) }
+export function saveCreatorKey(k: string) { localStorage.setItem(CREATOR_KEY, k) }
+export function isCreatorCode(text: string) { return /^creador-[0-9a-f]{32}$/i.test(text.trim()) }
+const CLAIMED_KEY = 'treepass:claimed'
+export function wasClaimed(slug: string) {
+  try { return (JSON.parse(localStorage.getItem(CLAIMED_KEY) || '[]') as string[]).includes(slug) } catch { return false }
+}
+export function markClaimed(slug: string) {
+  let l: string[] = []
+  try { l = JSON.parse(localStorage.getItem(CLAIMED_KEY) || '[]') } catch { /* vacío */ }
+  localStorage.setItem(CLAIMED_KEY, JSON.stringify([...new Set([...l, slug])]))
+}

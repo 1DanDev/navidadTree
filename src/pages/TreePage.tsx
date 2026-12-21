@@ -7,7 +7,8 @@ import { GiftDialog } from '../components/GiftDialog'
 import { OwnerGift, type FullGift } from '../components/OwnerGift'
 import { ShareSheet } from '../components/ShareSheet'
 import { normalizeConfig, ownerName, skyFor, type TreeConfig } from '../lib/config'
-import { getOwnerSecret, ownerCode, removeOwnerSecret, saveOwnerSecret, saveTreeName } from '../lib/local'
+import { creatorKey, getOwnerSecret, markClaimed, ownerCode, removeOwnerSecret, saveOwnerSecret, saveTreeName, wasClaimed } from '../lib/local'
+import { msUntilChristmas } from '../lib/time'
 import { copyText } from '../lib/share'
 import { supabase } from '../lib/supabase'
 
@@ -49,6 +50,12 @@ export default function TreePage() {
 
   const loadOwner = useCallback(async () => {
     if (!secret) return
+    // Creador de la app: marca este árbol para poder ver sus regalos antes del 25.
+    const ck = creatorKey()
+    if (ck && !wasClaimed(slug)) {
+      const { data: ok } = await supabase.rpc('claim_creator', { p_slug: slug, p_secret: secret, p_key: ck })
+      if (ok === true) markClaimed(slug)
+    }
     const { data, error } = await supabase.functions.invoke('owner-gifts', { body: { slug, secret } })
     if (error) {
       // Clave equivocada (por ejemplo, un código mal copiado): se olvida para no mostrar la vista de dueño.
@@ -75,6 +82,8 @@ export default function TreePage() {
   const sky = skyFor(cfg.bg)
   const light = sky.light
   const owner = ownerName(tree.name)
+  // Lo decide el servidor; sin regalos todavía, se usa la fecha.
+  const locked = ownerGifts.length ? ownerGifts.some((g) => g.locked) : msUntilChristmas(tree.tz) > 0 && !wasClaimed(slug)
 
   const pick = (id: string) => {
     if (isOwner) {
@@ -120,7 +129,7 @@ export default function TreePage() {
             </>
           ) : (
             <>
-              <p className="owner-note">Es tu árbol: tú puedes abrir tus regalos cuando quieras.</p>
+              <p className="owner-note">{locked ? 'Tus regalos se abren el 25 de diciembre. Mientras, ya puedes ver quién te dejó algo.' : 'Es tu árbol: ya puedes abrir tus regalos.'}</p>
               <button className="primary big" onClick={() => setListOpen(true)}>▣ Ver mis regalos ({tree.gifts.length})</button>
               <button className="ghost big-ghost" onClick={() => setShare(true)}>↗ Compartir en historia</button>
               <div className="row">
