@@ -73,10 +73,13 @@ export function GiftDialog({ slug, treeId, ownerName, mediaOpen, onClose, onSent
         const up = await supabase.storage.from('gifts').upload(path, blob, { contentType: type, upsert: false })
         if (up.error) throw new Error('No se pudo subir el archivo. Intenta de nuevo.')
       }
-      const { error: e } = await supabase.rpc('add_gift', {
+      const args = {
         p_slug: slug, p_sender: name.trim().slice(0, 30), p_visitor: visitorId(), p_kind: kind,
-        p_text: content, p_media_path: path, p_wrap: wrap, p_style: wrapStyle, p_size: size,
-      })
+        p_text: content, p_media_path: path, p_wrap: wrap,
+      }
+      let { error: e } = await supabase.rpc('add_gift', { ...args, p_style: wrapStyle, p_size: size })
+      // Si la base de datos aún no tiene envolturas y tamaños, guarda el regalo sin ellos.
+      if (e && /function|schema cache/i.test(e.message)) ({ error: e } = await supabase.rpc('add_gift', args))
       if (e) throw new Error(e.message)
       saveName(name.trim())
       onSent()
