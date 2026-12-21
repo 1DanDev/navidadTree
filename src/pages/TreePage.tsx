@@ -91,8 +91,7 @@ export default function TreePage() {
   return (
     <div className={'page ' + (light ? 'light' : 'dark')} style={{ background: sky.css }}>
       <header className="top">
-        <p className="pre-title">El árbol de</p>
-        <h1>{owner}</h1>
+        <h1>El árbol de {owner}</h1>
         <Countdown tz={tree.tz} />
         <p className="sub">{tree.gifts.length === 0 ? 'Todavía no hay regalos. ¡Deja el primero!' : `${tree.gifts.length} regalo${tree.gifts.length === 1 ? '' : 's'} bajo el árbol`}</p>
       </header>

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import {
-  BASE_COLORS, BG_COLORS, LIGHT_COLORS, ORNAMENT_COLORS, PLATFORM_COLORS, TOPPER_CATEGORIES, TREE_COLORS,
-  type BaseKind, type LightMode, type Platform, type TreeConfig,
+  BASE_COLORS, BG_COLORS, LIGHT_COLORS, LIGHT_MODE_LABELS, LIGHT_MODES, ORNAMENT_COLORS, PLATFORM_COLORS, TOPPER_CATEGORIES, TREE_COLORS,
+  type BaseKind, type Platform, type TreeConfig,
 } from '../lib/config'
 import { ColorRow } from './ColorRow'
 
@@ -54,8 +54,8 @@ export function Customizer({ cfg, onChange }: { cfg: TreeConfig; onChange: (c: T
             <input type="range" min={0} max={150} value={cfg.lightCount} onChange={(e) => set('lightCount', +e.target.value)} />
             <h4>Efecto</h4>
             <div className="chips">
-              {([['steady', 'Fijas'], ['blink', 'Parpadeo'], ['wave', 'Ondas']] as [LightMode, string][]).map(([m, l]) => (
-                <button key={m} className={cfg.lightMode === m ? 'on' : ''} onClick={() => set('lightMode', m)}>{l}</button>
+              {LIGHT_MODES.map((m) => (
+                <button key={m} className={cfg.lightMode === m ? 'on' : ''} onClick={() => set('lightMode', m)}>{LIGHT_MODE_LABELS[m]}</button>
               ))}
             </div>
           </>

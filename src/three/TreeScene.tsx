@@ -49,9 +49,9 @@ export default function TreeScene({ cfg, seed, gifts = [], onPickGift, autoRotat
     <Canvas
       shadows
       dpr={story ? 2 : [1, lowPower ? 1.5 : 2]}
-      camera={{ position: [0, story ? 0.75 : 0.7, story ? 2.35 : 2.55], fov: 34 }}
+      camera={{ position: [0, story ? 1.35 : 0.7, story ? 2.95 : 2.55], fov: 34 }}
       gl={{ preserveDrawingBuffer: true, antialias: true, alpha: true }}
-      onCreated={({ camera }) => camera.lookAt(0, 0.42, 0)}
+      onCreated={({ camera }) => camera.lookAt(0, story ? 0.36 : 0.42, 0)}
     >
       <hemisphereLight args={['#ffffff', '#334455', 1.1]} />
       <directionalLight position={[1.5, 2.5, 2]} intensity={1.6} castShadow shadow-mapSize={[1024, 1024]} />

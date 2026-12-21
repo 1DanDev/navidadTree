@@ -69,16 +69,40 @@ export function Lights({ points, cfg, seed }: { points: SurfacePoint[]; cfg: Tre
   }, [chosen, base])
 
   const tmp = useMemo(() => new THREE.Color(), [])
+  const palette = useMemo(() => cfg.lightColors.map((c) => new THREE.Color(c)), [cfg.lightColors])
+  // Orden de "persecución": de abajo hacia arriba dando vueltas.
+  const order = useMemo(() => {
+    const idx = chosen.map((s, i) => ({ i, k: s.p.y * 12 + (Math.atan2(s.p.z, s.p.x) + Math.PI) / (Math.PI * 2) }))
+    idx.sort((a, b) => a.k - b.k)
+    const o = new Array(chosen.length); idx.forEach((x, rank) => (o[x.i] = rank / Math.max(1, chosen.length)))
+    return o as number[]
+  }, [chosen])
   useFrame(({ clock }) => {
     const m = ref.current
     const mode: LightMode = cfg.lightMode
     if (!m || mode === 'steady' || !m.instanceColor) return
     const t = clock.elapsedTime
     for (let i = 0; i < chosen.length; i++) {
-      const k = mode === 'blink'
-        ? 0.6 + 2.6 * Math.max(0, Math.sin(t * 2.2 + phases[i]))
-        : 0.6 + 2.6 * (0.5 + 0.5 * Math.sin(t * 3 - chosen[i].p.y * 14))
-      m.setColorAt(i, tmp.copy(base[i]).multiplyScalar(k))
+      let k = 3
+      let col = base[i]
+      switch (mode) {
+        case 'blink': k = 0.6 + 2.6 * Math.max(0, Math.sin(t * 2.2 + phases[i])); break
+        case 'twinkle': { const s = Math.sin(t * 5 + phases[i] * 7); k = s > 0.92 ? 6 : 1.2; break }
+        case 'wave': k = 0.6 + 2.6 * (0.5 + 0.5 * Math.sin(t * 3 - chosen[i].p.y * 14)); break
+        case 'chase': { const d = (order[i] - (t * 0.35) % 1 + 1) % 1; k = d < 0.12 ? 4 : 0.5; break }
+        case 'alternate': k = (i % 2 === 0) === (Math.floor(t * 1.5) % 2 === 0) ? 3.4 : 0.4; break
+        case 'fade': k = 0.5 + 2.8 * (0.5 + 0.5 * Math.sin(t * 1.4)); break
+        case 'cycle': {
+          if (palette.length > 1) {
+            const f = (t * 0.5 + i / palette.length) % palette.length
+            const a = palette[Math.floor(f) % palette.length], b = palette[(Math.floor(f) + 1) % palette.length]
+            col = tmp.copy(a).lerp(b, f % 1).clone()
+          } else col = tmp.setHSL((t * 0.12 + order[i]) % 1, 1, 0.6).clone()
+          k = 3
+          break
+        }
+      }
+      m.setColorAt(i, tmp.copy(col).multiplyScalar(k))
     }
     m.instanceColor.needsUpdate = true
   })

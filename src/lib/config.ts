@@ -9,7 +9,12 @@ export const TOPPER_CATEGORIES: { label: string; items: [Topper, string][] }[] =
   { label: 'Ciencia y dev', items: [['math', 'Fórmula matemática'], ['physics', 'Fórmula física'], ['code', 'Código </>']] },
 ]
 export type Platform = 'wood' | 'grass' | 'snow' | 'solid'
-export type LightMode = 'steady' | 'blink' | 'wave'
+export const LIGHT_MODES = ['steady', 'blink', 'twinkle', 'wave', 'chase', 'alternate', 'fade', 'cycle'] as const
+export type LightMode = (typeof LIGHT_MODES)[number]
+export const LIGHT_MODE_LABELS: Record<LightMode, string> = {
+  steady: 'Fijas', blink: 'Parpadeo', twinkle: 'Destellos', wave: 'Ondas', chase: 'Persecución',
+  alternate: 'Alternadas', fade: 'Respiración', cycle: 'Cambian de color',
+}
 
 export interface TreeConfig {
   treeColor: string
@@ -78,7 +83,7 @@ export function normalizeConfig(raw: unknown): TreeConfig {
     ornamentFinish: pick(r.ornamentFinish, ['gloss', 'matte'] as const, d.ornamentFinish),
     lightColors: hexList(r.lightColors, d.lightColors),
     lightCount: num(r.lightCount, 0, 150, d.lightCount),
-    lightMode: pick(r.lightMode, ['steady', 'blink', 'wave'] as const, d.lightMode),
+    lightMode: pick(r.lightMode, LIGHT_MODES, d.lightMode),
     base: pick(r.base, ['pot', 'box', 'skirt'] as const, d.base),
     baseColor: hex(r.baseColor, d.baseColor),
     topper: pick(r.topper, TOPPERS, d.topper),
