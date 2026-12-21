@@ -3,7 +3,8 @@ import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import type { TreeConfig } from '../lib/config'
-import { textTexture } from './textures'
+import { basketballMaterial } from './basketball'
+import { canvasTexture, textTexture } from './textures'
 
 // Vértices de un icosaedro: donde van los parches negros del balón de fútbol.
 const ICOSA = (() => {
@@ -46,7 +47,8 @@ const FORMULAS: Record<string, string> = { math: 'a²+b²=c²', physics: 'E=mc²
 function Shape({ cfg }: { cfg: TreeConfig }) {
   const color = useMemo(() => new THREE.Color(cfg.topperColor), [cfg.topperColor])
   const glow = <meshStandardMaterial color={color} emissive={color} emissiveIntensity={1.2} metalness={0.3} roughness={0.35} toneMapped={false} />
-  const plain = (c: string, r = 0.5, m = 0) => <meshStandardMaterial color={c} roughness={r} metalness={m} />
+  // Todas las puntas brillan un poco (además del halo de luz detrás).
+  const plain = (c: string, r = 0.5, m = 0) => <meshStandardMaterial color={c} roughness={r} metalness={m} emissive={c} emissiveIntensity={0.45} toneMapped={false} />
   const star = useMemo(starShape, [])
   const crescent = useMemo(crescentShape, [])
   const flaskProfile = useMemo(() => [
@@ -74,24 +76,12 @@ function Shape({ cfg }: { cfg: TreeConfig }) {
     case 'saturn':
       return (
         <group rotation={[0.5, 0, 0.35]}>
-          <mesh><sphereGeometry args={[0.045, 32, 20]} /><meshStandardMaterial color="#e4c58f" roughness={0.6} /></mesh>
-          <mesh rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[0.06, 0.09, 48]} /><meshStandardMaterial color={cfg.topperColor} side={THREE.DoubleSide} roughness={0.5} transparent opacity={0.9} /></mesh>
+          <mesh><sphereGeometry args={[0.045, 32, 20]} /><meshStandardMaterial color="#e4c58f" roughness={0.6} emissive="#e4c58f" emissiveIntensity={0.45} toneMapped={false} /></mesh>
+          <mesh rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[0.06, 0.09, 48]} /><meshStandardMaterial color={cfg.topperColor} side={THREE.DoubleSide} roughness={0.5} transparent opacity={0.9} emissive={cfg.topperColor} emissiveIntensity={0.6} toneMapped={false} /></mesh>
         </group>
       )
     case 'basketball':
-      return (
-        <group rotation={[0.35, 0.4, 0.15]}>
-          <mesh><sphereGeometry args={[0.06, 40, 28]} /><meshStandardMaterial color="#d9661f" roughness={0.85} /></mesh>
-          {/* Costuras: ecuador, meridiano y las dos curvas laterales. */}
-          <mesh rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.0602, 0.0016, 6, 64]} />{plain('#1a1a1a', 0.7)}</mesh>
-          <mesh><torusGeometry args={[0.0602, 0.0016, 6, 64]} />{plain('#1a1a1a', 0.7)}</mesh>
-          {[-1, 1].map((sd) => (
-            <mesh key={sd} position={[sd * 0.036, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
-              <torusGeometry args={[0.0482, 0.0016, 6, 64]} />{plain('#1a1a1a', 0.7)}
-            </mesh>
-          ))}
-        </group>
-      )
+      return <mesh rotation={[0.35, 0.4, 0.15]} material={basketballMaterial()}><sphereGeometry args={[0.06, 48, 32]} /></mesh>
     case 'soccer':
       return (
         <group>
@@ -106,7 +96,7 @@ function Shape({ cfg }: { cfg: TreeConfig }) {
     case 'coffee':
       return (
         <group position={[0, -0.03, 0]}>
-          <mesh><cylinderGeometry args={[0.04, 0.032, 0.07, 28, 1, true]} /><meshStandardMaterial color={cfg.topperColor} side={THREE.DoubleSide} roughness={0.3} /></mesh>
+          <mesh><cylinderGeometry args={[0.04, 0.032, 0.07, 28, 1, true]} /><meshStandardMaterial color={cfg.topperColor} side={THREE.DoubleSide} roughness={0.3} emissive={cfg.topperColor} emissiveIntensity={0.45} toneMapped={false} /></mesh>
           <mesh position={[0, -0.035, 0]}><cylinderGeometry args={[0.032, 0.032, 0.004, 28]} />{plain(cfg.topperColor, 0.3)}</mesh>
           <mesh position={[0, 0.028, 0]}><cylinderGeometry args={[0.038, 0.038, 0.004, 28]} />{plain('#4a2a14', 0.2)}</mesh>
           <mesh position={[0.045, 0, 0]}><torusGeometry args={[0.018, 0.006, 8, 20]} />{plain(cfg.topperColor, 0.3)}</mesh>
@@ -161,6 +151,29 @@ function Shape({ cfg }: { cfg: TreeConfig }) {
 // Las que flotan un poco arriba de la punta.
 const FLOATING = ['basketball', 'soccer', 'saturn', 'moon']
 
+function haloTexture() {
+  return canvasTexture('halo', 128, 128, (g) => {
+    const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64)
+    gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.25, 'rgba(255,255,255,0.45)')
+    gr.addColorStop(0.6, 'rgba(255,255,255,0.12)'); gr.addColorStop(1, 'rgba(255,255,255,0)')
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128)
+  })
+}
+
+/** Resplandor detrás de la punta y una luz que ilumina la parte de arriba del pino. */
+function Halo({ color }: { color: string }) {
+  const ref = useRef<THREE.Sprite>(null)
+  useFrame(({ clock }) => { if (ref.current) ref.current.scale.setScalar(0.26 + Math.sin(clock.elapsedTime * 2) * 0.015) })
+  return (
+    <>
+      <sprite ref={ref} scale={0.26} renderOrder={-1}>
+        <spriteMaterial map={haloTexture()} color={color} transparent depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} opacity={0.6} />
+      </sprite>
+      <pointLight color={color} intensity={0.6} distance={0.6} decay={2} />
+    </>
+  )
+}
+
 export function TopperObj({ cfg }: { cfg: TreeConfig }) {
   const ref = useRef<THREE.Group>(null)
   const spin = !['math', 'physics', 'code'].includes(cfg.topper)
@@ -171,5 +184,11 @@ export function TopperObj({ cfg }: { cfg: TreeConfig }) {
     ref.current.position.y = 1.04 + (floats ? 0.05 + Math.sin(clock.elapsedTime * 1.6) * 0.012 : 0)
   })
   if (cfg.topper === 'none') return null
-  return <group ref={ref} position={[0, floats ? 1.09 : 1.04, 0]}><Shape cfg={cfg} /></group>
+  const haloColor = cfg.topper === 'basketball' ? '#ffb070' : cfg.topper === 'soccer' ? '#ffffff' : cfg.topper === 'helmet' ? '#ffe066' : cfg.topperColor
+  return (
+    <group ref={ref} position={[0, floats ? 1.09 : 1.04, 0]}>
+      <Halo color={haloColor} />
+      <Shape cfg={cfg} />
+    </group>
+  )
 }

@@ -1,6 +1,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
+import { basketballMaterial } from './basketball'
 import type { LightMode, OrnamentShape, TreeConfig } from '../lib/config'
 import { seeded } from './rng'
 import { ornamentGeometry } from './ornamentShapes'
@@ -46,7 +47,9 @@ function OrnamentGroup({ shape, points, cfg, offset }: { shape: OrnamentShape; p
   if (!points.length) return null
   return (
     <instancedMesh key={points.length} ref={ref} args={[geo, undefined, points.length]} castShadow>
-      <meshStandardMaterial vertexColors metalness={gloss ? 0.55 : 0.05} roughness={gloss ? 0.12 : 0.55} envMapIntensity={gloss ? 1.4 : 0.6} />
+      {shape === 'basket'
+        ? <primitive object={basketballMaterial()} attach="material" dispose={null} />
+        : <meshStandardMaterial vertexColors metalness={gloss ? 0.55 : 0.05} roughness={gloss ? 0.12 : 0.55} envMapIntensity={gloss ? 1.4 : 0.6} />}
     </instancedMesh>
   )
 }

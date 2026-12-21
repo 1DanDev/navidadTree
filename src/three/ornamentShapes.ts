@@ -72,13 +72,8 @@ export function ornamentGeometry(shape: OrnamentShape): { geo: THREE.BufferGeome
         { geo: new THREE.BoxGeometry(0.012, 0.004, 0.003), color: W, at: [0.015, 0.015, 0], rot: [0, 0, -0.6] },
       ]) }
     case 'basket':
-      return { tint: false, geo: build([
-        { geo: new THREE.SphereGeometry(0.02, 18, 12), color: '#d9661f' },
-        { geo: new THREE.TorusGeometry(0.0202, 0.0009, 4, 32), color: K, rot: [Math.PI / 2, 0, 0] },
-        { geo: new THREE.TorusGeometry(0.0202, 0.0009, 4, 32), color: K },
-        { geo: new THREE.TorusGeometry(0.016, 0.0009, 4, 32), color: K, at: [0.012, 0, 0], rot: [0, Math.PI / 2, 0] },
-        { geo: new THREE.TorusGeometry(0.016, 0.0009, 4, 32), color: K, at: [-0.012, 0, 0], rot: [0, Math.PI / 2, 0] },
-      ]) }
+      // Las costuras las pinta basketballMaterial().
+      return { tint: false, geo: build([{ geo: new THREE.SphereGeometry(0.02, 24, 16), color: W }]) }
     case 'gamepad':
       return { tint: true, geo: build([
         { geo: new THREE.BoxGeometry(0.036, 0.016, 0.01), color: W },
