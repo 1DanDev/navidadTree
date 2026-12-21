@@ -6,7 +6,7 @@ import type { GiftBox } from '../three/Gifts'
 
 const TreeScene = lazy(() => import('../three/TreeScene'))
 
-interface Props { url: string; owner: string; cfg: TreeConfig; gifts: GiftBox[]; tz: string; ownerUrl: string; onClose: () => void }
+interface Props { url: string; owner: string; cfg: TreeConfig; gifts: GiftBox[]; tz: string; onClose: () => void }
 
 // Regalos de muestra para que la imagen siempre tenga algunos.
 const SAMPLE: GiftBox[] = [
@@ -18,7 +18,7 @@ const SAMPLE: GiftBox[] = [
 ]
 
 /** Prepara la imagen para la historia y explica cómo pegar el enlace antes de abrir Instagram. */
-export function ShareSheet({ url, owner, cfg, gifts, tz, ownerUrl, onClose }: Props) {
+export function ShareSheet({ url, owner, cfg, gifts, tz, onClose }: Props) {
   const [img, setImg] = useState<Blob | null>(null)
   const [imgUrl, setImgUrl] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
@@ -77,11 +77,6 @@ export function ShareSheet({ url, owner, cfg, gifts, tz, ownerUrl, onClose }: Pr
           {'share' in navigator && <button className="ghost" onClick={() => navigator.share({ title: `El árbol de ${owner}`, text: `Déjame un regalo en mi árbol: ${url}`, url }).catch(() => {})}>✉{'\uFE0E'} Mandar por mensaje</button>}
         </div>
         {msg && <p className="ok">{msg}</p>}
-        <details className="owner-link">
-          <summary>Tu enlace privado (solo para ti)</summary>
-          <p className="hint">No es el de la historia. Sirve para ver tus regalos si abres tu árbol en otro celular o compu. No lo compartas.</p>
-          <button className="ghost" onClick={async () => { await copyText(ownerUrl); setMsg('Enlace privado copiado. Guárdalo en tus notas.') }}>Copiar enlace privado</button>
-        </details>
       </div>
     </div>
   )
