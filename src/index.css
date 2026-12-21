@@ -124,3 +124,6 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .top h1, .title-font { font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 700; letter-spacing: -1px; }
 .howto { background: #fff6d6; border-radius: 14px; padding: 12px 14px; font-size: 14px; }
 .howto p { margin: 0 0 6px; }
+.copied { margin: 0; text-align: center; background: #e7f8ea; color: #1d7a2e; border-radius: 12px; padding: 12px; font-weight: 700; animation: pop .35s cubic-bezier(.2,1.4,.4,1); }
+.copied small { font-weight: 400; color: #2b5a33; }
+.gift-preview { height: 150px; border-radius: 14px; background: radial-gradient(#f6f1e8, #e9e2d4); }

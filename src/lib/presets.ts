@@ -29,8 +29,8 @@ export const PRESETS: Record<PresetStyle, string[]> = {
 }
 
 export const PRESET_LABELS: Record<PresetStyle, string> = {
-  lindas: '♡ Bonitas y neutras',
-  chistosas: '☹ Feas y chistosas',
+  lindas: 'Bonitas',
+  chistosas: 'No tan bonitas',
 }
 
 export function randomPreset(style: PresetStyle, avoid?: string) {

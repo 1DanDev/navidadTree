@@ -33,7 +33,6 @@ export default function Home() {
     <div className={'page ' + (sky.light ? 'light' : 'dark')} style={{ background: sky.css }}>
       <header className="top">
         <h1>Árbol Navideño</h1>
-        <p className="brand">proyecto Danidad · by Richi</p>
         <p>Arma tu pino, compártelo en tus historias y recibe regalos que se abren el 25.</p>
       </header>
       <div className="stage">

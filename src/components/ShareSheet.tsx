@@ -65,12 +65,12 @@ export function ShareSheet({ url, owner, cfg, gifts, tz, ownerUrl, onClose }: Pr
           <ol className="steps">
             <li>Elige <b>Instagram</b> y luego <b>Historia</b>.</li>
             <li>Toca el icono de stickers y elige <b>Enlace</b>.</li>
-            <li><b>Pega</b> el enlace y publica.</li>
+            <li><b>Pega</b> el enlace y ponlo sobre el círculo que dice <b>link</b>.</li>
           </ol>
-          <p className="hint">Instagram no deja que una página ponga el enlace sola; por eso también va impreso en la imagen.</p>
+          <p className="hint">Instagram no deja que una página ponga el enlace sola, por eso se copia para que lo pegues.</p>
         </div>
         <button className="primary big" disabled={!img} onClick={shareStory}>↗ Copiar enlace y compartir</button>
-        {copied && <p className="ok">✓ Enlace copiado al portapapeles. Pégalo en el sticker "Enlace".</p>}
+        {copied && <p className="copied" role="status">✓ Link copiado al portapapeles<br /><small>Pégalo en el sticker "Enlace", sobre el círculo que dice link.</small></p>}
 
         <div className="row">
           <button className="ghost" onClick={async () => { setCopied(await copyText(url)) }}>⧉ Solo copiar enlace</button>

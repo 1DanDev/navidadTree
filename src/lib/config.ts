@@ -1,4 +1,11 @@
 export type BaseKind = 'pot' | 'box' | 'skirt'
+export const ORNAMENT_SHAPES = ['sphere', 'cup', 'rubik', 'note', 'basket', 'gamepad', 'mouse', 'keyboard'] as const
+export type OrnamentShape = (typeof ORNAMENT_SHAPES)[number]
+export const ORNAMENT_SHAPE_LABELS: Record<OrnamentShape, string> = {
+  sphere: 'Esferas', cup: 'Tazas de café', rubik: 'Cubos de Rubik', note: 'Notas musicales',
+  basket: 'Balones de básquet', gamepad: 'Controles', mouse: 'Mouse', keyboard: 'Teclados',
+}
+
 export const TOPPERS = ['star', 'bow', 'moon', 'saturn', 'basketball', 'soccer', 'bat', 'coffee', 'helmet', 'book', 'palette', 'flask', 'math', 'physics', 'code', 'none'] as const
 export type Topper = (typeof TOPPERS)[number]
 export const TOPPER_CATEGORIES: { label: string; items: [Topper, string][] }[] = [
@@ -22,6 +29,7 @@ export interface TreeConfig {
   ornamentColors: string[]
   ornamentCount: number
   ornamentFinish: 'gloss' | 'matte'
+  ornamentShapes: OrnamentShape[]
   lightColors: string[]
   lightCount: number
   lightMode: LightMode
@@ -41,6 +49,7 @@ export const DEFAULT_CONFIG: TreeConfig = {
   ornamentColors: ['#d62839', '#f4c430'],
   ornamentCount: 28,
   ornamentFinish: 'gloss',
+  ornamentShapes: ['sphere'],
   lightColors: ['#ffd27a'],
   lightCount: 60,
   lightMode: 'blink',
@@ -81,6 +90,10 @@ export function normalizeConfig(raw: unknown): TreeConfig {
     ornamentColors: hexList(r.ornamentColors, d.ornamentColors),
     ornamentCount: num(r.ornamentCount, 0, 60, d.ornamentCount),
     ornamentFinish: pick(r.ornamentFinish, ['gloss', 'matte'] as const, d.ornamentFinish),
+    ornamentShapes: (() => {
+      const v = Array.isArray(r.ornamentShapes) ? (r.ornamentShapes as unknown[]).filter((x): x is OrnamentShape => ORNAMENT_SHAPES.includes(x as OrnamentShape)) : []
+      return v.length ? [...new Set(v)] : d.ornamentShapes
+    })(),
     lightColors: hexList(r.lightColors, d.lightColors),
     lightCount: num(r.lightCount, 0, 150, d.lightCount),
     lightMode: pick(r.lightMode, LIGHT_MODES, d.lightMode),

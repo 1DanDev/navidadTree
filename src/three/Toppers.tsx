@@ -28,6 +28,19 @@ function starShape() {
   return s
 }
 
+/** Media luna: arco exterior de un círculo y arco interior de otro desplazado. */
+function crescentShape() {
+  const R = 0.065, r = 0.052, dx = 0.03
+  // Puntos donde se cruzan los dos círculos.
+  const x = (dx * dx + R * R - r * r) / (2 * dx), y = Math.sqrt(R * R - x * x)
+  const a1 = Math.atan2(y, x), a2 = Math.atan2(y, x - dx)
+  const s = new THREE.Shape()
+  s.absarc(0, 0, R, a1, Math.PI * 2 - a1, false)
+  s.absarc(dx, 0, r, Math.PI * 2 - a2, a2, true)
+  s.closePath()
+  return s
+}
+
 const FORMULAS: Record<string, string> = { math: 'a²+b²=c²', physics: 'E=mc²', code: '</>' }
 
 function Shape({ cfg }: { cfg: TreeConfig }) {
@@ -35,6 +48,7 @@ function Shape({ cfg }: { cfg: TreeConfig }) {
   const glow = <meshStandardMaterial color={color} emissive={color} emissiveIntensity={1.2} metalness={0.3} roughness={0.35} toneMapped={false} />
   const plain = (c: string, r = 0.5, m = 0) => <meshStandardMaterial color={c} roughness={r} metalness={m} />
   const star = useMemo(starShape, [])
+  const crescent = useMemo(crescentShape, [])
   const flaskProfile = useMemo(() => [
     [0, 0], [0.05, 0], [0.055, 0.008], [0.02, 0.07], [0.016, 0.075], [0.016, 0.1], [0.02, 0.105], [0, 0.105],
   ].map(([x, y]) => new THREE.Vector2(x, y)), [])
@@ -56,7 +70,7 @@ function Shape({ cfg }: { cfg: TreeConfig }) {
         </group>
       )
     case 'moon':
-      return <mesh rotation={[0, 0, 0.9]}><torusGeometry args={[0.05, 0.022, 16, 40, Math.PI * 1.15]} />{glow}</mesh>
+      return <mesh position={[0, 0, -0.01]} rotation={[0, 0, -0.35]}><extrudeGeometry args={[crescent, { depth: 0.02, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.008, bevelSegments: 4, curveSegments: 32 }]} />{glow}</mesh>
     case 'saturn':
       return (
         <group rotation={[0.5, 0, 0.35]}>
@@ -66,10 +80,15 @@ function Shape({ cfg }: { cfg: TreeConfig }) {
       )
     case 'basketball':
       return (
-        <group rotation={[0.3, 0, 0.2]}>
-          <mesh><sphereGeometry args={[0.055, 32, 20]} />{plain('#e86a1c', 0.75)}</mesh>
-          {[[0, 0, 0], [Math.PI / 2, 0, 0], [0, Math.PI / 2, 0]].map((r, i) => (
-            <mesh key={i} rotation={r as [number, number, number]}><torusGeometry args={[0.0555, 0.0022, 6, 48]} />{plain('#1a1a1a', 0.6)}</mesh>
+        <group rotation={[0.35, 0.4, 0.15]}>
+          <mesh><sphereGeometry args={[0.06, 40, 28]} /><meshStandardMaterial color="#d9661f" roughness={0.85} /></mesh>
+          {/* Costuras: ecuador, meridiano y las dos curvas laterales. */}
+          <mesh rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.0602, 0.0016, 6, 64]} />{plain('#1a1a1a', 0.7)}</mesh>
+          <mesh><torusGeometry args={[0.0602, 0.0016, 6, 64]} />{plain('#1a1a1a', 0.7)}</mesh>
+          {[-1, 1].map((sd) => (
+            <mesh key={sd} position={[sd * 0.036, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
+              <torusGeometry args={[0.0482, 0.0016, 6, 64]} />{plain('#1a1a1a', 0.7)}
+            </mesh>
           ))}
         </group>
       )
@@ -139,10 +158,18 @@ function Shape({ cfg }: { cfg: TreeConfig }) {
   }
 }
 
+// Las que flotan un poco arriba de la punta.
+const FLOATING = ['basketball', 'soccer', 'saturn', 'moon']
+
 export function TopperObj({ cfg }: { cfg: TreeConfig }) {
   const ref = useRef<THREE.Group>(null)
   const spin = !['math', 'physics', 'code'].includes(cfg.topper)
-  useFrame((_, dt) => { if (ref.current && spin) ref.current.rotation.y += dt * 0.8 })
+  const floats = FLOATING.includes(cfg.topper)
+  useFrame(({ clock }, dt) => {
+    if (!ref.current) return
+    if (spin) ref.current.rotation.y += dt * 0.8
+    ref.current.position.y = 1.04 + (floats ? 0.05 + Math.sin(clock.elapsedTime * 1.6) * 0.012 : 0)
+  })
   if (cfg.topper === 'none') return null
-  return <group ref={ref} position={[0, 1.04, 0]}><Shape cfg={cfg} /></group>
+  return <group ref={ref} position={[0, floats ? 1.09 : 1.04, 0]}><Shape cfg={cfg} /></group>
 }

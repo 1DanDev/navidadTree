@@ -1,8 +1,9 @@
 import { useFrame } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import type { LightMode, TreeConfig } from '../lib/config'
+import type { LightMode, OrnamentShape, TreeConfig } from '../lib/config'
 import { seeded } from './rng'
+import { ornamentGeometry } from './ornamentShapes'
 import type { SurfacePoint } from './Pine'
 
 /** Elige puntos separados entre sí (para que no se amontonen). */
@@ -19,32 +20,43 @@ function spread(points: SurfacePoint[], count: number, minDist: number, rand: ()
   return out
 }
 
-export function Ornaments({ points, cfg, seed }: { points: SurfacePoint[]; cfg: TreeConfig; seed: string }) {
+function OrnamentGroup({ shape, points, cfg, offset }: { shape: OrnamentShape; points: SurfacePoint[]; cfg: TreeConfig; offset: number }) {
   const ref = useRef<THREE.InstancedMesh>(null)
-  const chosen = useMemo(() => spread(points, cfg.ornamentCount, 0.075, seeded(seed + 'o')), [points, cfg.ornamentCount, seed])
+  const { geo, tint } = useMemo(() => ornamentGeometry(shape), [shape])
   useLayoutEffect(() => {
     const m = ref.current
     if (!m) return
     const d = new THREE.Object3D(), c = new THREE.Color()
-    chosen.forEach((s, i) => {
-      d.position.copy(s.p).addScaledVector(s.n, 0.012).add(new THREE.Vector3(0, -0.012, 0))
-      const k = 0.85 + ((i * 37) % 10) / 30
-      d.scale.setScalar(k)
+    points.forEach((s, i) => {
+      const out = new THREE.Vector3(s.n.x, 0, s.n.z).normalize()
+      d.position.copy(s.p).addScaledVector(out, shape === 'sphere' ? 0.014 : 0.02).add(new THREE.Vector3(0, -0.012, 0))
+      // Que miren hacia afuera del árbol, con un poquito de giro.
+      d.lookAt(d.position.clone().add(out))
+      d.rotateZ((((i * 37) % 10) / 10 - 0.5) * 0.6)
+      d.scale.setScalar((shape === 'sphere' ? 1 : 1.55) * (0.85 + ((i * 37) % 10) / 30))
       d.updateMatrix()
       m.setMatrixAt(i, d.matrix)
-      m.setColorAt(i, c.set(cfg.ornamentColors[i % cfg.ornamentColors.length]))
+      m.setColorAt(i, tint ? c.set(cfg.ornamentColors[(i + offset) % cfg.ornamentColors.length]) : c.set('#ffffff'))
     })
-    m.count = chosen.length
+    m.count = points.length
     m.instanceMatrix.needsUpdate = true
     if (m.instanceColor) m.instanceColor.needsUpdate = true
-  }, [chosen, cfg.ornamentColors])
-  const gloss = cfg.ornamentFinish === 'gloss'
+  }, [points, cfg.ornamentColors, tint, shape, offset])
+  const gloss = cfg.ornamentFinish === 'gloss' && (shape === 'sphere' || shape === 'cup')
+  if (!points.length) return null
   return (
-    <instancedMesh key={chosen.length} ref={ref} args={[undefined, undefined, Math.max(1, chosen.length)]} castShadow>
-      <sphereGeometry args={[0.022, 20, 14]} />
-      <meshStandardMaterial metalness={gloss ? 0.55 : 0} roughness={gloss ? 0.12 : 0.75} envMapIntensity={gloss ? 1.4 : 0.5} />
+    <instancedMesh key={points.length} ref={ref} args={[geo, undefined, points.length]} castShadow>
+      <meshStandardMaterial vertexColors metalness={gloss ? 0.55 : 0.05} roughness={gloss ? 0.12 : 0.55} envMapIntensity={gloss ? 1.4 : 0.6} />
     </instancedMesh>
   )
+}
+
+export function Ornaments({ points, cfg, seed }: { points: SurfacePoint[]; cfg: TreeConfig; seed: string }) {
+  const chosen = useMemo(() => spread(points, cfg.ornamentCount, 0.075, seeded(seed + 'o')), [points, cfg.ornamentCount, seed])
+  const shapes = cfg.ornamentShapes
+  // Reparte los puntos entre las figuras elegidas.
+  const groups = useMemo(() => shapes.map((_, k) => chosen.filter((_, i) => i % shapes.length === k)), [chosen, shapes])
+  return <>{shapes.map((sh, k) => <OrnamentGroup key={sh} shape={sh} points={groups[k]} cfg={cfg} offset={k} />)}</>
 }
 
 export function Lights({ points, cfg, seed }: { points: SurfacePoint[]; cfg: TreeConfig; seed: string }) {

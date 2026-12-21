@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import {
-  BASE_COLORS, BG_COLORS, LIGHT_COLORS, LIGHT_MODE_LABELS, LIGHT_MODES, ORNAMENT_COLORS, PLATFORM_COLORS, TOPPER_CATEGORIES, TREE_COLORS,
+  BASE_COLORS, BG_COLORS, ORNAMENT_SHAPE_LABELS, ORNAMENT_SHAPES, LIGHT_COLORS, LIGHT_MODE_LABELS, LIGHT_MODES, ORNAMENT_COLORS, PLATFORM_COLORS, TOPPER_CATEGORIES, TREE_COLORS,
   type BaseKind, type Platform, type TreeConfig,
 } from '../lib/config'
 import { ColorRow } from './ColorRow'
 
 type Tab = 'pino' | 'esferas' | 'luces' | 'punta' | 'base' | 'fondo'
-const TABS: [Tab, string][] = [['pino', '▲ Pino'], ['esferas', '● Esferas'], ['luces', '✦ Luces'], ['punta', '★ Punta'], ['base', '▬ Base'], ['fondo', '◐ Fondo']]
+const TABS: [Tab, string][] = [['pino', '▲ Pino'], ['esferas', '● Adornos'], ['luces', '✦ Luces'], ['punta', '★ Punta'], ['base', '▬ Base'], ['fondo', '◐ Fondo']]
 
 function toggle(list: string[], c: string) {
   if (list.includes(c)) return list.length > 1 ? list.filter((x) => x !== c) : list
@@ -34,6 +34,17 @@ export function Customizer({ cfg, onChange }: { cfg: TreeConfig; onChange: (c: T
         )}
         {tab === 'esferas' && (
           <>
+            <h4>Figuras (puedes combinar)</h4>
+            <div className="chips">
+              {ORNAMENT_SHAPES.map((sh) => {
+                const on = cfg.ornamentShapes.includes(sh)
+                return (
+                  <button key={sh} className={on ? 'on' : ''} onClick={() => set('ornamentShapes', on ? (cfg.ornamentShapes.length > 1 ? cfg.ornamentShapes.filter((x) => x !== sh) : cfg.ornamentShapes) : [...cfg.ornamentShapes, sh])}>
+                    {ORNAMENT_SHAPE_LABELS[sh]}
+                  </button>
+                )
+              })}
+            </div>
             <h4>Colores</h4>
             <ColorRow multi colors={ORNAMENT_COLORS} value={cfg.ornamentColors} onChange={(c) => set('ornamentColors', toggle(cfg.ornamentColors, c))} />
             <h4>Cantidad: {cfg.ornamentCount}</h4>

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { lazy, Suspense, useRef, useState } from 'react'
 import { WRAP_COLORS, WRAP_STYLES, type WrapStyle } from '../lib/config'
 import { savedName, saveName, visitorId } from '../lib/local'
 import { compressPhoto, exportCanvas, extFor, MAX_BYTES } from '../lib/media'
@@ -7,6 +7,8 @@ import { supabase } from '../lib/supabase'
 import { ColorRow } from './ColorRow'
 import { DrawingPad, type DrawingHandle } from './DrawingPad'
 import { VoiceRecorder } from './VoiceRecorder'
+
+const GiftPreview = lazy(() => import('./GiftPreview'))
 
 type Kind = 'preset' | 'message' | 'photo' | 'drawing' | 'voice'
 // Símbolos de texto (\uFE0E evita que el celular los cambie por emoji).
@@ -30,6 +32,9 @@ export function GiftDialog({ slug, treeId, ownerName, mediaOpen, onClose, onSent
   const [error, setError] = useState<string | null>(null)
 
   const media = kind === 'photo' || kind === 'drawing' || kind === 'voice'
+  // Tamaño aproximado de la caja para la vista previa (el real se calcula al enviar).
+  const previewSize = kind === 'preset' ? 0.15 : kind === 'message' ? 0.2 + 0.8 * Math.min(1, text.trim().length / 400)
+    : kind === 'photo' ? 0.6 : kind === 'voice' ? 0.2 + 0.8 * Math.min(1, (voice?.secs ?? 15) / 60) : 0.5
   const label = KINDS.find(([k]) => k === kind)![1]
 
   const pickPhoto = async (f: File | undefined) => {
@@ -139,6 +144,9 @@ export function GiftDialog({ slug, treeId, ownerName, mediaOpen, onClose, onSent
         </label>
 
         <h4>Envoltura</h4>
+        <Suspense fallback={<div className="gift-preview" />}>
+          <GiftPreview color={wrap} style={wrapStyle} size={previewSize} />
+        </Suspense>
         <div className="chips">
           {WRAP_STYLES.map(([s, l]) => <button key={s} className={wrapStyle === s ? 'on' : ''} onClick={() => setWrapStyle(s)}>{l}</button>)}
         </div>

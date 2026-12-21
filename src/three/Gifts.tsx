@@ -47,7 +47,7 @@ function crumpledBox(w: number, h: number, seed: string) {
   return geo
 }
 
-function Box({ g, onPick }: { g: GiftBox; onPick?: (id: string) => void }) {
+export function Box({ g, onPick }: { g: GiftBox; onPick?: (id: string) => void }) {
   const [hover, setHover] = useState(false)
   const style = (g.wrap_style ?? 'solid') as WrapStyle
   const ugly = style === 'ugly'
