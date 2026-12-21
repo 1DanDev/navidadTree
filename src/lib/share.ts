@@ -1,54 +1,65 @@
-/** Arma la imagen vertical para la historia (1080×1920) con el árbol y el enlace. */
-export async function storyImage(sceneCanvas: HTMLCanvasElement, opts: { name: string; url: string; bg: string; light: boolean }) {
+/** Imagen vertical para la historia (1080×1920): fondo amarillo, el árbol solo y los textos repartidos. */
+export async function storyImage(treeCanvas: HTMLCanvasElement, opts: { owner: string; url: string; days: number }) {
   const W = 1080, H = 1920
   const c = document.createElement('canvas')
   c.width = W; c.height = H
   const ctx = c.getContext('2d')!
   const g = ctx.createLinearGradient(0, 0, 0, H)
-  g.addColorStop(0, opts.bg); g.addColorStop(1, opts.light ? '#ffffff' : '#000000')
+  g.addColorStop(0, '#ffe58f'); g.addColorStop(1, '#ffd25e')
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H)
+  // Copos suaves de adorno.
+  ctx.fillStyle = 'rgba(255,255,255,0.55)'
+  for (let i = 0; i < 40; i++) { ctx.beginPath(); ctx.arc((i * 263) % W, (i * 467) % H, 4 + (i % 4) * 3, 0, Math.PI * 2); ctx.fill() }
 
-  // El árbol, recortado al centro del canvas 3D.
-  const sw = sceneCanvas.width, sh = sceneCanvas.height
-  const side = Math.min(sw, sh * 0.85)
-  const sx = (sw - side) / 2, sy = (sh - side * 1.15) / 2
-  ctx.drawImage(sceneCanvas, sx, Math.max(0, sy), side, side * 1.15, 90, 330, 900, 1035)
-
-  const fg = opts.light ? '#1a1a1a' : '#ffffff'
-  ctx.fillStyle = fg
+  const font = (w: number, px: number) => `${w} ${px}px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif`
   ctx.textAlign = 'center'
-  ctx.font = '700 84px system-ui, -apple-system, Segoe UI, sans-serif'
-  wrap(ctx, opts.name, W / 2, 190, 960, 92)
-  ctx.font = '600 64px system-ui, -apple-system, Segoe UI, sans-serif'
-  ctx.fillText('Déjame un regalo 🎁', W / 2, 1480)
-  ctx.font = '400 44px system-ui, -apple-system, Segoe UI, sans-serif'
-  ctx.globalAlpha = 0.85
-  ctx.fillText('Se abre el 25 de diciembre', W / 2, 1550)
-  ctx.globalAlpha = 1
+  ctx.fillStyle = '#5a3a00'
+  ctx.font = font(500, 54)
+  ctx.fillText('El árbol de', W / 2, 170)
+  ctx.fillStyle = '#7a1f2b'
+  ctx.font = font(800, 120)
+  fitText(ctx, opts.owner, W / 2, 300, 960, 120)
 
-  // Enlace impreso, por si no ponen el sticker.
+  // El árbol (canvas transparente), sin recuadro.
+  const tw = treeCanvas.width, th = treeCanvas.height
+  const boxW = 960, boxH = 1000
+  const k = Math.min(boxW / tw, boxH / th)
+  ctx.drawImage(treeCanvas, (W - tw * k) / 2, 360 + (boxH - th * k) / 2, tw * k, th * k)
+
+  ctx.fillStyle = '#7a1f2b'
+  ctx.font = font(800, 76)
+  ctx.fillText('Déjame un regalo aquí', W / 2, 1450)
+  ctx.fillStyle = '#5a3a00'
+  ctx.font = font(500, 48)
+  ctx.fillText('Se abren el 25 de diciembre', W / 2, 1525)
+
+  const daysText = opts.days > 1 ? `Faltan ${opts.days} días` : opts.days === 1 ? '¡Ya casi! Falta 1 día' : '¡Ya es Navidad!'
+  ctx.font = font(800, 56)
+  const dw = ctx.measureText(daysText).width + 90
+  ctx.fillStyle = '#c0392b'
+  roundRect(ctx, (W - dw) / 2, 1575, dw, 96, 48); ctx.fill()
+  ctx.fillStyle = '#ffffff'
+  ctx.fillText(daysText, W / 2, 1642)
+
+  // Enlace impreso por si no ponen el sticker.
   const pretty = opts.url.replace(/^https?:\/\//, '')
-  ctx.font = '600 46px ui-monospace, Menlo, Consolas, monospace'
-  const tw = ctx.measureText(pretty).width + 80
-  ctx.fillStyle = opts.light ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.14)'
-  roundRect(ctx, (W - tw) / 2, 1640, tw, 90, 45); ctx.fill()
-  ctx.fillStyle = fg
-  ctx.fillText(pretty, W / 2, 1702)
-  ctx.font = '500 34px system-ui, sans-serif'
-  ctx.globalAlpha = 0.6
-  ctx.fillText('TreePass', W / 2, 1830)
+  ctx.font = `600 40px ui-monospace, Menlo, Consolas, monospace`
+  const lw = Math.min(W - 60, ctx.measureText(pretty).width + 70)
+  ctx.fillStyle = 'rgba(122,31,43,0.1)'
+  roundRect(ctx, (W - lw) / 2, 1715, lw, 78, 39); ctx.fill()
+  ctx.fillStyle = '#5a3a00'
+  ctx.fillText(pretty, W / 2, 1767, W - 100)
+  ctx.font = font(600, 32)
+  ctx.globalAlpha = 0.7
+  ctx.fillText('Danidad · by Richi', W / 2, 1865)
   ctx.globalAlpha = 1
   return new Promise<Blob>((res) => c.toBlob((b) => res(b!), 'image/png'))
 }
 
-function wrap(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, max: number, lh: number) {
-  const words = text.split(' ')
-  let line = '', yy = y
-  for (const w of words) {
-    const test = line ? line + ' ' + w : w
-    if (ctx.measureText(test).width > max && line) { ctx.fillText(line, x, yy); line = w; yy += lh } else line = test
-  }
-  ctx.fillText(line, x, yy)
+function fitText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, max: number, px: number) {
+  let size = px
+  while (size > 50 && ctx.measureText(text).width > max) { size -= 6; ctx.font = ctx.font.replace(/\d+px/, `${size}px`) }
+  ctx.fillText(text, x, y, max)
 }
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
   ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r)

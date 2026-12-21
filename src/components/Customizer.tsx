@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import {
-  BASE_COLORS, BG_COLORS, LIGHT_COLORS, ORNAMENT_COLORS, TREE_COLORS,
-  type BaseKind, type LightMode, type Topper, type TreeConfig,
+  BASE_COLORS, BG_COLORS, LIGHT_COLORS, ORNAMENT_COLORS, PLATFORM_COLORS, TOPPER_CATEGORIES, TREE_COLORS,
+  type BaseKind, type LightMode, type Platform, type TreeConfig,
 } from '../lib/config'
 import { ColorRow } from './ColorRow'
 
-type Tab = 'pino' | 'esferas' | 'luces' | 'base' | 'extra'
-const TABS: [Tab, string][] = [['pino', '🌲 Pino'], ['esferas', '🔴 Esferas'], ['luces', '✨ Luces'], ['base', '🪴 Base'], ['extra', '⭐ Más']]
+type Tab = 'pino' | 'esferas' | 'luces' | 'punta' | 'base' | 'fondo'
+const TABS: [Tab, string][] = [['pino', '▲ Pino'], ['esferas', '● Esferas'], ['luces', '✦ Luces'], ['punta', '★ Punta'], ['base', '▬ Base'], ['fondo', '◐ Fondo']]
 
 function toggle(list: string[], c: string) {
   if (list.includes(c)) return list.length > 1 ? list.filter((x) => x !== c) : list
@@ -60,28 +60,51 @@ export function Customizer({ cfg, onChange }: { cfg: TreeConfig; onChange: (c: T
             </div>
           </>
         )}
+        {tab === 'punta' && (
+          <>
+            {TOPPER_CATEGORIES.map((cat) => (
+              <div key={cat.label}>
+                <h4>{cat.label}</h4>
+                <div className="chips">
+                  {cat.items.map(([t, l]) => (
+                    <button key={t} className={cfg.topper === t ? 'on' : ''} onClick={() => set('topper', t)}>{l}</button>
+                  ))}
+                </div>
+              </div>
+            ))}
+            {cfg.topper !== 'none' && !['basketball', 'soccer', 'bat', 'helmet'].includes(cfg.topper) && (
+              <>
+                <h4>Color</h4>
+                <ColorRow colors={['#ffd700', '#ffffff', '#c0c0c0', '#d62839', '#ff7eb6', '#7ec8ff', '#7dff8a']} value={cfg.topperColor} onChange={(c) => set('topperColor', c)} />
+              </>
+            )}
+          </>
+        )}
         {tab === 'base' && (
           <>
-            <h4>Tipo</h4>
+            <h4>Base del árbol</h4>
             <div className="chips">
               {([['pot', 'Maceta'], ['box', 'Caja'], ['skirt', 'Falda']] as [BaseKind, string][]).map(([b, l]) => (
                 <button key={b} className={cfg.base === b ? 'on' : ''} onClick={() => set('base', b)}>{l}</button>
               ))}
             </div>
-            <h4>Color</h4>
             <ColorRow colors={BASE_COLORS} value={cfg.baseColor} onChange={(c) => set('baseColor', c)} />
-          </>
-        )}
-        {tab === 'extra' && (
-          <>
-            <h4>Punta</h4>
+            <h4>Plataforma (donde van los regalos)</h4>
             <div className="chips">
-              {([['star', 'Estrella'], ['bow', 'Moño'], ['none', 'Nada']] as [Topper, string][]).map(([t, l]) => (
-                <button key={t} className={cfg.topper === t ? 'on' : ''} onClick={() => set('topper', t)}>{l}</button>
+              {([['wood', 'Madera'], ['grass', 'Pasto'], ['snow', 'Nieve'], ['solid', 'Color sólido']] as [Platform, string][]).map(([p, l]) => (
+                <button key={p} className={cfg.platform === p ? 'on' : ''} onClick={() => set('platform', p)}>{l}</button>
               ))}
             </div>
-            {cfg.topper !== 'none' && <ColorRow colors={['#ffd700', '#ffffff', '#c0c0c0', '#d62839', '#ff7eb6']} value={cfg.topperColor} onChange={(c) => set('topperColor', c)} />}
-            <h4>Fondo</h4>
+            {cfg.platform === 'solid' && <ColorRow colors={PLATFORM_COLORS} value={cfg.platformColor} onChange={(c) => set('platformColor', c)} />}
+          </>
+        )}
+        {tab === 'fondo' && (
+          <>
+            <div className="chips">
+              <button className={cfg.bg === 'auto' ? 'on' : ''} onClick={() => set('bg', 'auto')}>◷ Según la hora</button>
+            </div>
+            <p className="hint">Cambia entre mañana, tarde, atardecer y noche según la hora de quien lo ve.</p>
+            <h4>O un color fijo</h4>
             <ColorRow colors={BG_COLORS} value={cfg.bg} onChange={(c) => set('bg', c)} />
           </>
         )}

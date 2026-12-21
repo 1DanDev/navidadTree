@@ -113,3 +113,13 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 
 .foot { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; opacity: .8; }
 .bmc { background: #ffdd00; color: #111; text-decoration: none; padding: 8px 14px; border-radius: 999px; font-weight: 700; }
+
+.brand { font-size: 13px; letter-spacing: 1px; text-transform: uppercase; opacity: .7 !important; margin-top: 0 !important; }
+.pre-title { margin: 0; font-size: 15px; opacity: .8; }
+.prefixed { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding-left: 12px; }
+.prefixed span { font-weight: 400; opacity: .75; white-space: nowrap; }
+.prefixed input { border: 0 !important; background: transparent !important; flex: 1; min-width: 0; }
+.selected-kind { margin: 4px 0 8px !important; font-size: 18px !important; opacity: 1 !important; }
+.story-render { position: fixed; left: -10000px; top: 0; width: 540px; height: 600px; pointer-events: none; }
+.howto { background: #fff6d6; border-radius: 14px; padding: 12px 14px; font-size: 14px; }
+.howto p { margin: 0 0 6px; }

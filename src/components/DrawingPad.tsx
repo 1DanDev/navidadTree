@@ -1,7 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
 
 const COLORS = ['#111111', '#d62839', '#2e8b57', '#1e88e5', '#f4c430', '#ff7eb6', '#8e44ad', '#ffffff']
-export interface DrawingHandle { canvas: () => HTMLCanvasElement | null; isEmpty: () => boolean }
+export interface DrawingHandle { canvas: () => HTMLCanvasElement | null; isEmpty: () => boolean; inkRatio: () => number }
 
 export const DrawingPad = forwardRef<DrawingHandle>(function DrawingPad(_, ref) {
   const cv = useRef<HTMLCanvasElement>(null)
@@ -11,7 +11,21 @@ export const DrawingPad = forwardRef<DrawingHandle>(function DrawingPad(_, ref) 
   const drawing = useRef(false)
   const dirty = useRef(false)
 
-  useImperativeHandle(ref, () => ({ canvas: () => cv.current, isEmpty: () => !dirty.current }))
+  useImperativeHandle(ref, () => ({
+    canvas: () => cv.current,
+    isEmpty: () => !dirty.current,
+    // Qué tanto del lienzo está pintado (0 a 1), para el tamaño de la caja.
+    inkRatio: () => {
+      const c = cv.current
+      if (!c) return 0
+      const small = document.createElement('canvas'); small.width = small.height = 64
+      const g = small.getContext('2d')!; g.drawImage(c, 0, 0, 64, 64)
+      const d = g.getImageData(0, 0, 64, 64).data
+      let ink = 0
+      for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - 255) + Math.abs(d[i + 1] - 250) + Math.abs(d[i + 2] - 240) > 60) ink++
+      return ink / (64 * 64)
+    },
+  }))
 
   const clear = () => {
     const c = cv.current!, ctx = c.getContext('2d')!
@@ -61,7 +75,7 @@ export const DrawingPad = forwardRef<DrawingHandle>(function DrawingPad(_, ref) 
         <select value={size} onChange={(e) => setSize(+e.target.value)} aria-label="Grosor">
           <option value={4}>Fino</option><option value={8}>Medio</option><option value={18}>Grueso</option>
         </select>
-        <button type="button" className="ghost" onClick={undo}>↶</button>
+        <button type="button" className="ghost" onClick={undo} aria-label="Deshacer">↶</button>
         <button type="button" className="ghost" onClick={clear}>Borrar</button>
       </div>
     </div>

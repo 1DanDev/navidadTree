@@ -1,7 +1,7 @@
-# TreePass 🌲🎁
+# Árbol Navideño · proyecto Danidad (by Richi)
 
 Arma tu pino de Navidad en 3D, compártelo en tus historias de Instagram y recibe regalos
-(frase, mensaje, foto, dibujo o nota de voz) que solo tú, el dueño del árbol, puedes abrir.
+(frase, mensaje, foto, dibujo o nota de voz) que solo tú, el dueño del árbol, puedes abrir. Antes se llamaba TreePass.
 
 ## Desarrollo
 

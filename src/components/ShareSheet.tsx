@@ -1,32 +1,48 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
+import type { TreeConfig } from '../lib/config'
 import { copyText, storyImage } from '../lib/share'
+import { msUntilChristmas } from '../lib/time'
+import type { GiftBox } from '../three/Gifts'
 
-interface Props { url: string; name: string; bg: string; light: boolean; ownerUrl: string; onClose: () => void }
+const TreeScene = lazy(() => import('../three/TreeScene'))
 
-/** Comparte la imagen para la historia y copia el enlace para pegarlo en el sticker. */
-export function ShareSheet({ url, name, bg, light, ownerUrl, onClose }: Props) {
+interface Props { url: string; owner: string; cfg: TreeConfig; gifts: GiftBox[]; tz: string; ownerUrl: string; onClose: () => void }
+
+// Regalos de muestra para que la imagen siempre tenga algunos.
+const SAMPLE: GiftBox[] = [
+  { id: 's1-muestra', wrap_color: '#c0392b', sender_name: '', wrap_style: 'stripes', size: 0.6 },
+  { id: 's2-muestra', wrap_color: '#1e88e5', sender_name: '', wrap_style: 'dots', size: 0.3 },
+  { id: 's3-muestra', wrap_color: '#2e8b57', sender_name: '', wrap_style: 'solid', size: 0.8 },
+  { id: 's4-muestra', wrap_color: '#8e44ad', sender_name: '', wrap_style: 'kraft', size: 0.4 },
+  { id: 's5-muestra', wrap_color: '#f4c430', sender_name: '', wrap_style: 'ugly', size: 0.5 },
+]
+
+/** Prepara la imagen para la historia y explica cómo pegar el enlace antes de abrir Instagram. */
+export function ShareSheet({ url, owner, cfg, gifts, tz, ownerUrl, onClose }: Props) {
   const [img, setImg] = useState<Blob | null>(null)
   const [imgUrl, setImgUrl] = useState<string | null>(null)
+  const [copied, setCopied] = useState(false)
   const [msg, setMsg] = useState<string | null>(null)
+  const ms = msUntilChristmas(tz)
+  const days = ms <= 0 ? 0 : Math.max(1, Math.floor(ms / 86400000))
+  const shown = useMemo(() => (gifts.length >= 5 ? gifts : [...gifts, ...SAMPLE.slice(0, 5 - gifts.length)]), [gifts])
 
-  useEffect(() => {
-    const canvas = document.querySelector('.stage canvas') as HTMLCanvasElement | null
-    if (!canvas) return
-    storyImage(canvas, { name, url, bg, light }).then((b) => { setImg(b); setImgUrl(URL.createObjectURL(b)) })
-  }, [name, url, bg, light])
+  const onReady = (canvas: HTMLCanvasElement) => {
+    storyImage(canvas, { owner, url, days }).then((b) => { setImg(b); setImgUrl(URL.createObjectURL(b)) })
+  }
 
-  const file = img ? new File([img], 'treepass.png', { type: 'image/png' }) : null
+  const file = img ? new File([img], 'arbol-navideno.png', { type: 'image/png' }) : null
   const canShareFile = !!file && !!navigator.canShare?.({ files: [file] })
 
   // Copiar y compartir en el mismo toque (los celulares lo exigen).
   const shareStory = async () => {
-    copyText(url)
+    const ok = await copyText(url)
+    setCopied(ok)
     if (canShareFile) {
-      try { await navigator.share({ files: [file!] }); setMsg('¡Listo! En Instagram agrega el sticker "Enlace" y pega.') }
-      catch { setMsg('Enlace copiado. Si cancelaste, puedes intentar de nuevo.') }
+      try { await navigator.share({ files: [file!] }) } catch { /* canceló */ }
     } else if (imgUrl) {
-      const a = document.createElement('a'); a.href = imgUrl; a.download = 'treepass.png'; a.click()
-      setMsg('Imagen descargada y enlace copiado. Súbela a tu historia y pega el enlace en el sticker.')
+      const a = document.createElement('a'); a.href = imgUrl; a.download = 'arbol-navideno.png'; a.click()
+      setMsg('Imagen descargada. Súbela a tu historia y pega el enlace en el sticker.')
     }
   }
 
@@ -35,20 +51,34 @@ export function ShareSheet({ url, name, bg, light, ownerUrl, onClose }: Props) {
       <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Compartir">
         <button className="close" onClick={onClose} aria-label="Cerrar">×</button>
         <h2>Comparte tu árbol</h2>
+        {!img && (
+          <div className="story-render" aria-hidden="true">
+            <Suspense fallback={null}>
+              <TreeScene cfg={cfg} seed={url} gifts={shown} story onReady={onReady} />
+            </Suspense>
+          </div>
+        )}
         {imgUrl ? <img className="story-preview" src={imgUrl} alt="Imagen para la historia" /> : <p className="hint">Preparando imagen…</p>}
-        <button className="primary big" disabled={!img} onClick={shareStory}>📲 Compartir en historia</button>
-        <ol className="steps">
-          <li>Elige Instagram → Historia.</li>
-          <li>Toca el icono de stickers y elige <b>Enlace</b>.</li>
-          <li>Pega (ya está copiado) y publica.</li>
-        </ol>
+
+        <div className="howto">
+          <p><b>Antes de compartir:</b> al tocar el botón, <b>el enlace se copia solo</b> al portapapeles.</p>
+          <ol className="steps">
+            <li>Elige <b>Instagram</b> y luego <b>Historia</b>.</li>
+            <li>Toca el icono de stickers y elige <b>Enlace</b>.</li>
+            <li><b>Pega</b> el enlace y publica.</li>
+          </ol>
+          <p className="hint">Instagram no deja que una página ponga el enlace sola; por eso también va impreso en la imagen.</p>
+        </div>
+        <button className="primary big" disabled={!img} onClick={shareStory}>↗ Copiar enlace y compartir</button>
+        {copied && <p className="ok">✓ Enlace copiado al portapapeles. Pégalo en el sticker "Enlace".</p>}
+
         <div className="row">
-          <button className="ghost" onClick={async () => { await copyText(url); setMsg('Enlace copiado') }}>🔗 Copiar enlace</button>
-          {navigator.share && <button className="ghost" onClick={() => navigator.share({ title: name, text: 'Déjame un regalo en mi árbol 🎁', url }).catch(() => {})}>💬 Mandar por mensaje</button>}
+          <button className="ghost" onClick={async () => { setCopied(await copyText(url)) }}>⧉ Solo copiar enlace</button>
+          {'share' in navigator && <button className="ghost" onClick={() => navigator.share({ title: `El árbol de ${owner}`, text: `Déjame un regalo en mi árbol: ${url}`, url }).catch(() => {})}>✉{'\uFE0E'} Mandar por mensaje</button>}
         </div>
         {msg && <p className="ok">{msg}</p>}
         <details className="owner-link">
-          <summary>🔑 Tu enlace de dueño (para abrir tus regalos desde otro celular)</summary>
+          <summary>Tu enlace de dueño (para abrir tus regalos desde otro celular)</summary>
           <p className="hint">No lo compartas: quien lo tenga puede ver tus regalos.</p>
           <button className="ghost" onClick={async () => { await copyText(ownerUrl); setMsg('Enlace de dueño copiado. Guárdalo en un lugar seguro.') }}>Copiar enlace de dueño</button>
         </details>

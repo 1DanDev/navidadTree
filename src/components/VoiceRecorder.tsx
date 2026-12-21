@@ -9,12 +9,13 @@ function pickMime() {
   return ''
 }
 
-export function VoiceRecorder({ onReady }: { onReady: (b: Blob | null) => void }) {
+export function VoiceRecorder({ onReady }: { onReady: (b: Blob | null, seconds: number) => void }) {
   const [state, setState] = useState<'idle' | 'rec' | 'done' | 'error'>('idle')
   const [secs, setSecs] = useState(0)
   const [url, setUrl] = useState<string | null>(null)
   const rec = useRef<MediaRecorder | null>(null)
   const timer = useRef<number | undefined>(undefined)
+  const startedAt = useRef(0)
 
   useEffect(() => () => { window.clearInterval(timer.current); rec.current?.stream.getTracks().forEach((t) => t.stop()) }, [])
 
@@ -28,11 +29,12 @@ export function VoiceRecorder({ onReady }: { onReady: (b: Blob | null) => void }
       r.onstop = () => {
         stream.getTracks().forEach((t) => t.stop())
         const blob = new Blob(chunks, { type: (r.mimeType || 'audio/webm').split(';')[0] })
-        setUrl(URL.createObjectURL(blob)); setState('done'); onReady(blob)
+        setUrl(URL.createObjectURL(blob)); setState('done'); onReady(blob, (Date.now() - startedAt.current) / 1000)
       }
       rec.current = r
       r.start()
-      setSecs(0); setState('rec'); onReady(null)
+      startedAt.current = Date.now()
+      setSecs(0); setState('rec'); onReady(null, 0)
       timer.current = window.setInterval(() => setSecs((s) => {
         if (s + 1 >= MAX_SECONDS) stop()
         return s + 1
@@ -46,16 +48,16 @@ export function VoiceRecorder({ onReady }: { onReady: (b: Blob | null) => void }
   if (state === 'error')
     return (
       <p className="warn">
-        No pudimos usar el micrófono. Si abriste esto desde Instagram, toca los tres puntos ⋯ y elige
+        No pudimos usar el micrófono. Si abriste esto desde Instagram, toca los tres puntos (⋯) y elige
         "Abrir en el navegador", luego vuelve a intentarlo.
       </p>
     )
   return (
     <div className="voice">
       {state === 'rec' ? (
-        <button type="button" className="rec on" onClick={stop}>⏹ Detener ({MAX_SECONDS - secs}s)</button>
+        <button type="button" className="rec on" onClick={stop}>■ Detener ({MAX_SECONDS - secs}s)</button>
       ) : (
-        <button type="button" className="rec" onClick={start}>🎙️ {state === 'done' ? 'Grabar de nuevo' : 'Grabar (hasta 60 s)'}</button>
+        <button type="button" className="rec" onClick={start}>● {state === 'done' ? 'Grabar de nuevo' : 'Grabar (hasta 60 s)'}</button>
       )}
       {url && state === 'done' && <audio controls src={url} />}
     </div>

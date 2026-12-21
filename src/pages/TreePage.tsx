@@ -6,7 +6,7 @@ import { Footer } from '../components/Footer'
 import { GiftDialog } from '../components/GiftDialog'
 import { OwnerGift, type FullGift } from '../components/OwnerGift'
 import { ShareSheet } from '../components/ShareSheet'
-import { isLight, normalizeConfig, type TreeConfig } from '../lib/config'
+import { normalizeConfig, ownerName, skyFor, type TreeConfig } from '../lib/config'
 import { getOwnerSecret, saveOwnerSecret } from '../lib/local'
 import { supabase } from '../lib/supabase'
 
@@ -64,7 +64,9 @@ export default function TreePage() {
   if (!tree || !cfg) return <div className="page dark center"><div className="loading">Cargando árbol…</div></div>
 
   const url = `${location.origin}/t/${tree.slug}`
-  const light = isLight(cfg.bg)
+  const sky = skyFor(cfg.bg)
+  const light = sky.light
+  const owner = ownerName(tree.name)
 
   const pick = (id: string) => {
     if (isOwner) {
@@ -73,12 +75,12 @@ export default function TreePage() {
       return
     }
     const g = tree.gifts.find((x) => x.id === id)
-    setToast(`🎁 Regalo de ${g?.sender_name ?? 'alguien'}. Solo ${tree.name.replace(/^el árbol de /i, '')} lo puede abrir.`)
+    setToast(`Regalo de ${g?.sender_name ?? 'alguien'}. Solo ${owner} lo puede abrir.`)
   }
 
   const saveEdit = async () => {
     const { error } = await supabase.rpc('update_tree', { p_slug: slug, p_secret: secret, p_name: tree.name, p_config: cfg })
-    if (error) setToast('No se pudo guardar'); else { setEditing(false); setToast('Árbol guardado ✨'); load() }
+    if (error) setToast('No se pudo guardar'); else { setEditing(false); setToast('Árbol guardado'); load() }
   }
 
   const del = async (id: string) => {
@@ -87,11 +89,12 @@ export default function TreePage() {
   }
 
   return (
-    <div className={'page ' + (light ? 'light' : 'dark')} style={{ background: cfg.bg }}>
+    <div className={'page ' + (light ? 'light' : 'dark')} style={{ background: sky.css }}>
       <header className="top">
-        <h1>{tree.name}</h1>
+        <p className="pre-title">El árbol de</p>
+        <h1>{owner}</h1>
         <Countdown tz={tree.tz} />
-        <p className="sub">{tree.gifts.length === 0 ? 'Todavía no hay regalos. ¡Sé el primero!' : `${tree.gifts.length} regalo${tree.gifts.length === 1 ? '' : 's'} bajo el árbol`}</p>
+        <p className="sub">{tree.gifts.length === 0 ? 'Todavía no hay regalos. ¡Deja el primero!' : `${tree.gifts.length} regalo${tree.gifts.length === 1 ? '' : 's'} bajo el árbol`}</p>
       </header>
       <div className="stage">
         <Suspense fallback={<div className="loading">Cargando pino…</div>}>
@@ -110,11 +113,11 @@ export default function TreePage() {
             </>
           ) : (
             <>
-              <p className="owner-note">Eres el dueño: toca un regalo para abrirlo cuando quieras 👀</p>
-              <button className="primary big" onClick={() => setShare(true)}>📲 Compartir en historia</button>
+              <p className="owner-note">Es tu árbol: toca un regalo para abrirlo cuando quieras.</p>
+              <button className="primary big" onClick={() => setShare(true)}>↗ Compartir en historia</button>
               <div className="row">
-                <button className="ghost" onClick={() => setEditing(true)}>🎨 Editar árbol</button>
-                <button className="ghost" onClick={() => setGiftOpen(true)}>🎁 Dejarme un regalo</button>
+                <button className="ghost" onClick={() => setEditing(true)}>✎{'\uFE0E'} Editar árbol</button>
+                <button className="ghost" onClick={() => setGiftOpen(true)}>+ Dejarme un regalo</button>
               </div>
               {ownerGifts.length > 0 && (
                 <ul className="gift-list">
@@ -127,13 +130,13 @@ export default function TreePage() {
           )
         ) : sent ? (
           <>
-            <p className="ok big">¡Tu regalo ya está bajo el árbol! 🎉</p>
-            <Link className="primary big" to="/">Crea tu propio árbol 🌲</Link>
+            <p className="ok big">¡Tu regalo ya está bajo el árbol!</p>
+            <Link className="primary big" to="/">Crea tu propio árbol</Link>
             <button className="ghost" onClick={() => { setSent(false); setGiftOpen(true) }}>Dejar otro regalo</button>
           </>
         ) : (
           <>
-            <button className="primary big" onClick={() => setGiftOpen(true)}>🎁 Dejar un regalo</button>
+            <button className="primary big" onClick={() => setGiftOpen(true)}>+ Dejar un regalo</button>
             <Link className="ghost center-link" to="/">¿Quieres el tuyo? Crea tu árbol</Link>
           </>
         )}
@@ -142,13 +145,13 @@ export default function TreePage() {
 
       {giftOpen && (
         <GiftDialog
-          slug={tree.slug} treeId={tree.id} ownerName={tree.name} mediaOpen={tree.media_open}
+          slug={tree.slug} treeId={tree.id} ownerName={owner} mediaOpen={tree.media_open}
           onClose={() => setGiftOpen(false)}
           onSent={() => { setGiftOpen(false); setSent(!isOwner); load(); if (isOwner) setToast('Regalo agregado') }}
         />
       )}
       {share && isOwner && (
-        <ShareSheet url={url} name={tree.name} bg={cfg.bg} light={light} ownerUrl={`${url}#k=${secret}`}
+        <ShareSheet url={url} owner={owner} cfg={cfg} gifts={tree.gifts} tz={tree.tz} ownerUrl={`${url}#k=${secret}`}
           onClose={() => { setShare(false); if (params.get('nuevo')) setParams({}, { replace: true }) }} />
       )}
       {opened && <OwnerGift gift={opened} onClose={() => setOpened(null)} onDelete={() => del(opened.id)} />}

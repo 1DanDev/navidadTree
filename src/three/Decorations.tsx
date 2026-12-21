@@ -124,53 +124,13 @@ export function Base({ cfg }: { cfg: TreeConfig }) {
     )
   return (
     <group>
-      <mesh position={[0, -0.05, 0]} receiveShadow>
+      <mesh position={[0, -0.03, 0]} receiveShadow>
         <cylinderGeometry args={[0.24, 0.3, 0.02, 10]} />{mat}
       </mesh>
-      <mesh position={[0, -0.04, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <mesh position={[0, -0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <torusGeometry args={[0.285, 0.012, 8, 40]} />
         <meshStandardMaterial color="#ffffff" roughness={0.9} />
       </mesh>
-    </group>
-  )
-}
-
-function starShape() {
-  const s = new THREE.Shape()
-  for (let i = 0; i < 10; i++) {
-    const r = i % 2 === 0 ? 0.07 : 0.03
-    const a = (i / 10) * Math.PI * 2 + Math.PI / 2
-    const x = Math.cos(a) * r, y = Math.sin(a) * r
-    if (i === 0) s.moveTo(x, y); else s.lineTo(x, y)
-  }
-  s.closePath()
-  return s
-}
-
-export function TopperObj({ cfg }: { cfg: TreeConfig }) {
-  const ref = useRef<THREE.Group>(null)
-  const shape = useMemo(starShape, [])
-  useFrame((_, dt) => { if (ref.current) ref.current.rotation.y += dt * 0.8 })
-  if (cfg.topper === 'none') return null
-  const color = new THREE.Color(cfg.topperColor)
-  if (cfg.topper === 'star')
-    return (
-      <group ref={ref} position={[0, 1.04, 0]}>
-        <mesh position={[0, 0, -0.008]}>
-          <extrudeGeometry args={[shape, { depth: 0.016, bevelEnabled: true, bevelSize: 0.006, bevelThickness: 0.006, bevelSegments: 2 }]} />
-          <meshStandardMaterial color={color} emissive={color} emissiveIntensity={1.4} metalness={0.4} roughness={0.3} toneMapped={false} />
-        </mesh>
-      </group>
-    )
-  return (
-    <group position={[0, 1.0, 0]}>
-      {[-1, 1].map((sd) => (
-        <mesh key={sd} position={[sd * 0.04, 0.01, 0]} rotation={[0, 0, sd * 0.5]} scale={[1, 0.6, 0.5]}>
-          <torusGeometry args={[0.035, 0.014, 10, 24]} />
-          <meshStandardMaterial color={color} roughness={0.4} />
-        </mesh>
-      ))}
-      <mesh><sphereGeometry args={[0.018, 12, 10]} /><meshStandardMaterial color={color} roughness={0.4} /></mesh>
     </group>
   )
 }
