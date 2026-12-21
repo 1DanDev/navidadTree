@@ -11,8 +11,32 @@ export function saveOwnerSecret(slug: string, secret: string) {
   const o = readOwners(); o[slug] = secret
   localStorage.setItem(OWNER_KEY, JSON.stringify(o))
 }
-export function myTrees(): string[] {
-  return Object.keys(readOwners())
+export function removeOwnerSecret(slug: string) {
+  const o = readOwners(); delete o[slug]
+  localStorage.setItem(OWNER_KEY, JSON.stringify(o))
+}
+
+// Nombre de cada árbol propio, para mostrarlo en "Mis árboles".
+const NAMES_KEY = 'treepass:names'
+function readNames(): Record<string, string> {
+  try { return JSON.parse(localStorage.getItem(NAMES_KEY) || '{}') } catch { return {} }
+}
+export function saveTreeName(slug: string, name: string) {
+  const n = readNames(); n[slug] = name
+  localStorage.setItem(NAMES_KEY, JSON.stringify(n))
+}
+export function myTrees(): { slug: string; name: string | null }[] {
+  const names = readNames()
+  return Object.keys(readOwners()).map((slug) => ({ slug, name: names[slug] ?? null }))
+}
+
+/** Código de dueño: "slug-clave". Para entrar desde otro celular o compu. */
+export function ownerCode(slug: string, secret: string) { return `${slug}-${secret}` }
+/** Lee un código de dueño o un enlace de dueño (…/t/slug#k=clave). */
+export function parseOwnerCode(text: string): { slug: string; secret: string } | null {
+  const t = text.trim()
+  const m = t.match(/\/t\/([a-z0-9]{4,12})#k=([0-9a-f]{48})/) || t.match(/^([a-z0-9]{4,12})-([0-9a-f]{48})$/i)
+  return m ? { slug: m[1].toLowerCase(), secret: m[2].toLowerCase() } : null
 }
 export function visitorId(): string {
   let v = localStorage.getItem('treepass:visitor')

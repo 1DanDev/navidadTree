@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Customizer } from '../components/Customizer'
 import { Footer } from '../components/Footer'
 import { DEFAULT_CONFIG, skyFor, type TreeConfig } from '../lib/config'
-import { myTrees, saveOwnerSecret } from '../lib/local'
+import { myTrees, parseOwnerCode, saveOwnerSecret } from '../lib/local'
 import { supabase } from '../lib/supabase'
 import { userTz } from '../lib/time'
 
@@ -16,6 +16,14 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null)
   const nav = useNavigate()
   const mine = myTrees()
+  const [code, setCode] = useState('')
+  const [codeErr, setCodeErr] = useState<string | null>(null)
+  const enter = () => {
+    const c = parseOwnerCode(code)
+    if (!c) return setCodeErr('Ese código no se ve bien. Pega el código completo o tu enlace de dueño.')
+    saveOwnerSecret(c.slug, c.secret)
+    nav(`/t/${c.slug}`)
+  }
   const sky = skyFor(cfg.bg)
 
   const create = async () => {
@@ -49,8 +57,18 @@ export default function Home() {
         {error && <p className="error">{error}</p>}
         <button className="primary big" disabled={busy} onClick={create}>{busy ? 'Plantando…' : 'Crear mi árbol'}</button>
         {mine.length > 0 && (
-          <p className="hint">Tus árboles: {mine.map((s) => <a key={s} href={`/t/${s}`}>{s}</a>).reduce<React.ReactNode[]>((a, el, i) => (i ? [...a, ' · ', el] : [el]), [])}</p>
+          <div className="my-trees">
+            <h4>Mis árboles</h4>
+            {mine.map((t) => <a key={t.slug} className="ghost" href={`/t/${t.slug}`}>{t.name ? `El árbol de ${t.name}` : t.slug} · ver regalos</a>)}
+          </div>
         )}
+        <details className="owner-link">
+          <summary>Entrar con mi código</summary>
+          <p className="hint">¿Creaste tu árbol en otro celular o compu? Pega tu código de dueño (o tu enlace de dueño) para ver tus regalos aquí.</p>
+          <input className="code-input" value={code} onChange={(e) => { setCode(e.target.value); setCodeErr(null) }} placeholder="abc1234-…" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
+          {codeErr && <p className="error">{codeErr}</p>}
+          <button className="ghost" onClick={enter}>Entrar</button>
+        </details>
         <Footer />
       </div>
     </div>

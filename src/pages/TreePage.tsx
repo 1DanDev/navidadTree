@@ -7,7 +7,8 @@ import { GiftDialog } from '../components/GiftDialog'
 import { OwnerGift, type FullGift } from '../components/OwnerGift'
 import { ShareSheet } from '../components/ShareSheet'
 import { normalizeConfig, ownerName, skyFor, type TreeConfig } from '../lib/config'
-import { getOwnerSecret, saveOwnerSecret } from '../lib/local'
+import { getOwnerSecret, ownerCode, removeOwnerSecret, saveOwnerSecret, saveTreeName } from '../lib/local'
+import { copyText } from '../lib/share'
 import { supabase } from '../lib/supabase'
 
 const TreeScene = lazy(() => import('../three/TreeScene'))
@@ -29,6 +30,7 @@ export default function TreePage() {
   const [opened, setOpened] = useState<FullGift | null>(null)
   const [toast, setToast] = useState<string | null>(null)
   const [editing, setEditing] = useState(false)
+  const [listOpen, setListOpen] = useState(false)
   const isOwner = !!secret
 
   // Enlace de dueño: /t/slug#k=clave → se guarda en este celular y se quita de la barra.
@@ -42,12 +44,18 @@ export default function TreePage() {
     if (error || !data) { setMissing(true); return }
     const t = data as PublicTree
     setTree(t); setCfg(normalizeConfig(t.config))
+    if (getOwnerSecret(slug)) saveTreeName(slug, ownerName(t.name))
   }, [slug])
 
   const loadOwner = useCallback(async () => {
     if (!secret) return
     const { data, error } = await supabase.functions.invoke('owner-gifts', { body: { slug, secret } })
-    if (error) { setToast('No pudimos verificar que eres el dueño de este árbol.'); return }
+    if (error) {
+      // Clave equivocada (por ejemplo, un código mal copiado): se olvida para no mostrar la vista de dueño.
+      const status = (error as { context?: Response }).context?.status
+      if (status === 401 || status === 403) { removeOwnerSecret(slug); setSecret(null) }
+      setToast('No pudimos verificar que eres el dueño de este árbol.'); return
+    }
     setOwnerGifts((data as { gifts: FullGift[] }).gifts)
   }, [slug, secret])
 
@@ -112,19 +120,19 @@ export default function TreePage() {
             </>
           ) : (
             <>
-              <p className="owner-note">Es tu árbol: toca un regalo para abrirlo cuando quieras.</p>
-              <button className="primary big" onClick={() => setShare(true)}>↗ Compartir en historia</button>
+              <p className="owner-note">Es tu árbol: tú puedes abrir tus regalos cuando quieras.</p>
+              <button className="primary big" onClick={() => setListOpen(true)}>▣ Ver mis regalos ({tree.gifts.length})</button>
+              <button className="ghost big-ghost" onClick={() => setShare(true)}>↗ Compartir en historia</button>
               <div className="row">
                 <button className="ghost" onClick={() => setEditing(true)}>✎{'\uFE0E'} Editar árbol</button>
                 <button className="ghost" onClick={() => setGiftOpen(true)}>+ Dejarme un regalo</button>
               </div>
-              {ownerGifts.length > 0 && (
-                <ul className="gift-list">
-                  {ownerGifts.map((g) => (
-                    <li key={g.id}><button onClick={() => setOpened(g)}><span className="dot" style={{ background: g.wrap_color }} />{g.sender_name}<small>{kindLabel(g.kind)}</small></button></li>
-                  ))}
-                </ul>
-              )}
+              <details className="owner-link">
+                <summary>Mi código de dueño</summary>
+                <p className="hint">Con este código entras a tu árbol y ves tus regalos desde otro celular o compu (en la portada, "Entrar con mi código"). No se lo des a nadie.</p>
+                <code className="code">{ownerCode(tree.slug, secret!)}</code>
+                <button className="ghost" onClick={async () => { await copyText(ownerCode(tree.slug, secret!)); setToast('Código copiado. Guárdalo en un lugar seguro.') }}>Copiar mi código</button>
+              </details>
             </>
           )
         ) : sent ? (
@@ -152,6 +160,21 @@ export default function TreePage() {
       {share && isOwner && (
         <ShareSheet url={url} owner={owner} cfg={cfg} gifts={tree.gifts} tz={tree.tz} ownerUrl={`${url}#k=${secret}`}
           onClose={() => { setShare(false); if (params.get('nuevo')) setParams({}, { replace: true }) }} />
+      )}
+      {listOpen && (
+        <div className="modal-back" onClick={() => setListOpen(false)}>
+          <div className="modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Mis regalos">
+            <button className="close" onClick={() => setListOpen(false)} aria-label="Cerrar">×</button>
+            <h2>Mis regalos</h2>
+            {ownerGifts.length === 0 ? <p className="sub">Todavía no tienes regalos. Comparte tu árbol para recibir.</p> : (
+              <ul className="gift-list">
+                {ownerGifts.map((g) => (
+                  <li key={g.id}><button onClick={() => setOpened(g)}><span className="dot" style={{ background: g.wrap_color }} />{g.sender_name}<small>{kindLabel(g.kind)}</small></button></li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
       )}
       {opened && <OwnerGift gift={opened} onClose={() => setOpened(null)} onDelete={() => del(opened.id)} />}
       {toast && <div className="toast" role="status">{toast}</div>}

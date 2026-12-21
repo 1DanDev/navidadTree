@@ -128,3 +128,11 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .copied { margin: 0; text-align: center; background: #e7f8ea; color: #1d7a2e; border-radius: 12px; padding: 12px; font-weight: 700; animation: pop .35s cubic-bezier(.2,1.4,.4,1); }
 .copied small { font-weight: 400; color: #2b5a33; }
 .gift-preview { height: 150px; border-radius: 14px; background: radial-gradient(#f6f1e8, #e9e2d4); }
+
+.my-trees { display: flex; flex-direction: column; gap: 6px; }
+.my-trees h4 { margin: 6px 0 2px; }
+.my-trees a { text-align: center; text-decoration: none; }
+.code { display: block; word-break: break-all; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; background: var(--card); border: 1px solid var(--line); padding: 10px; border-radius: 10px; margin: 6px 0; }
+.code-input { width: 100%; box-sizing: border-box; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 14px; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--fg); margin: 6px 0; }
+.owner-link summary { cursor: pointer; font-weight: 600; }
+.big-ghost { padding: 14px; font-size: 17px; width: 100%; }
