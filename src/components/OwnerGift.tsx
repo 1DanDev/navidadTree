@@ -2,10 +2,13 @@ import { useState } from 'react'
 
 export interface FullGift {
   id: string; sender_name: string; kind: string; text_content: string | null
-  media_url: string | null; wrap_color: string; created_at: string; locked?: boolean
+  media_url: string | null; wrap_color: string; created_at: string; locked?: boolean; shown?: boolean
 }
 
-export function OwnerGift({ gift, onClose, onDelete }: { gift: FullGift; onClose: () => void; onDelete: () => void }) {
+interface Props { gift: FullGift; onClose: () => void; onDelete?: () => void; onToggleShown?: (shown: boolean) => void }
+
+/** Regalo abierto. Sin onDelete es la vista de un visitante (solo leer). */
+export function OwnerGift({ gift, onClose, onDelete, onToggleShown }: Props) {
   const [sure, setSure] = useState(false)
   return (
     <div className="modal-back" onClick={onClose}>
@@ -20,11 +23,17 @@ export function OwnerGift({ gift, onClose, onDelete }: { gift: FullGift; onClose
           {gift.kind === 'voice' && gift.media_url && <audio controls autoPlay src={gift.media_url} />}
         </div>}
         <p className="hint">{new Date(gift.created_at).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' })}</p>
-        {sure ? (
+        {onToggleShown && !gift.locked && (
+          <label className="show-toggle">
+            <input type="checkbox" checked={!!gift.shown} onChange={(e) => onToggleShown(e.target.checked)} />
+            <span>Mostrar este regalo a quien visite mi árbol</span>
+          </label>
+        )}
+        {onDelete && (sure ? (
           <div className="row"><span className="hint">¿Seguro? No se puede deshacer.</span>
             <button className="ghost danger" onClick={onDelete}>Sí, borrar</button>
             <button className="ghost" onClick={() => setSure(false)}>No</button></div>
-        ) : <button className="ghost danger" onClick={() => setSure(true)}>Borrar regalo</button>}
+        ) : <button className="ghost danger" onClick={() => setSure(true)}>Borrar regalo</button>)}
       </div>
     </div>
   )

@@ -14,7 +14,7 @@ import { supabase } from '../lib/supabase'
 
 const TreeScene = lazy(() => import('../three/TreeScene'))
 
-interface PublicGift { id: string; sender_name: string; kind: string; wrap_color: string; created_at: string }
+interface PublicGift { id: string; sender_name: string; kind: string; wrap_color: string; created_at: string; shown?: boolean }
 interface PublicTree { id: string; slug: string; name: string; config: unknown; tz: string; media_open: boolean; gifts: PublicGift[] }
 
 export default function TreePage() {
@@ -32,6 +32,7 @@ export default function TreePage() {
   const [toast, setToast] = useState<string | null>(null)
   const [editing, setEditing] = useState(false)
   const [listOpen, setListOpen] = useState(false)
+  const [shownGift, setShownGift] = useState<FullGift | null>(null)
   const isOwner = !!secret
 
   // Enlace de dueño: /t/slug#k=clave → se guarda en este celular y se quita de la barra.
@@ -92,7 +93,24 @@ export default function TreePage() {
       return
     }
     const g = tree.gifts.find((x) => x.id === id)
+    if (g?.shown) return openShown(g.id)
     setToast(`Regalo de ${g?.sender_name ?? 'alguien'}. Solo ${owner} lo puede abrir.`)
+  }
+
+  // Regalo que el dueño decidió mostrar: cualquiera lo puede abrir.
+  const openShown = async (id: string) => {
+    const { data, error } = await supabase.functions.invoke('owner-gifts', { body: { slug, action: 'shown', gift_id: id } })
+    if (error || !data) return setToast('Este regalo es privado.')
+    setShownGift((data as { gift: FullGift }).gift)
+  }
+
+  const toggleShown = async (g: FullGift, shown: boolean) => {
+    const { error } = await supabase.rpc('set_gift_shown', { p_slug: slug, p_secret: secret, p_gift: g.id, p_shown: shown })
+    if (error) return setToast(error.message)
+    setOpened({ ...g, shown })
+    setOwnerGifts((l) => l.map((x) => (x.id === g.id ? { ...x, shown } : x)))
+    setToast(shown ? 'Ahora tus visitantes pueden ver este regalo' : 'Este regalo vuelve a ser privado')
+    load()
   }
 
   const saveEdit = async () => {
@@ -154,6 +172,16 @@ export default function TreePage() {
           <>
             <button className="primary big" onClick={() => setGiftOpen(true)}>+ Dejar un regalo</button>
             <Link className="ghost center-link" to="/">¿Quieres el tuyo? Crea tu árbol</Link>
+            {tree.gifts.some((g) => g.shown) && (
+              <>
+                <h4 className="shown-title">Regalos que {owner} quiso mostrar</h4>
+                <ul className="gift-list">
+                  {tree.gifts.filter((g) => g.shown).map((g) => (
+                    <li key={g.id}><button onClick={() => openShown(g.id)}><span className="dot" style={{ background: g.wrap_color }} />{g.sender_name}<small>{kindLabel(g.kind)}</small></button></li>
+                  ))}
+                </ul>
+              </>
+            )}
           </>
         )}
         <Footer />
@@ -178,14 +206,15 @@ export default function TreePage() {
             {ownerGifts.length === 0 ? <p className="sub">Todavía no tienes regalos. Comparte tu árbol para recibir.</p> : (
               <ul className="gift-list">
                 {ownerGifts.map((g) => (
-                  <li key={g.id}><button onClick={() => setOpened(g)}><span className="dot" style={{ background: g.wrap_color }} />{g.sender_name}<small>{kindLabel(g.kind)}</small></button></li>
+                  <li key={g.id}><button onClick={() => setOpened(g)}><span className="dot" style={{ background: g.wrap_color }} />{g.sender_name}<small>{g.shown ? 'Visible · ' : ''}{kindLabel(g.kind)}</small></button></li>
                 ))}
               </ul>
             )}
           </div>
         </div>
       )}
-      {opened && <OwnerGift gift={opened} onClose={() => setOpened(null)} onDelete={() => del(opened.id)} />}
+      {opened && <OwnerGift gift={opened} onClose={() => setOpened(null)} onDelete={() => del(opened.id)} onToggleShown={(v) => toggleShown(opened, v)} />}
+      {shownGift && <OwnerGift gift={shownGift} onClose={() => setShownGift(null)} />}
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>
   )

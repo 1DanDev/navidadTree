@@ -1,5 +1,6 @@
 // Devuelve los regalos con su contenido SOLO al dueño del árbol (verifica la clave secreta),
 // con enlaces temporales para fotos, dibujos y audios. También permite borrar un regalo.
+// action 'shown': cualquiera puede abrir un regalo que el dueño decidió mostrar (sin clave).
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
 const cors = {
@@ -16,11 +17,26 @@ Deno.serve(async (req) => {
   let body: { slug?: string; secret?: string; action?: string; gift_id?: string }
   try { body = await req.json() } catch { return json({ error: 'json inválido' }, 400) }
   const { slug, secret, action = 'list', gift_id } = body
-  if (typeof slug !== 'string' || typeof secret !== 'string') return json({ error: 'faltan datos' }, 400)
+  if (typeof slug !== 'string') return json({ error: 'faltan datos' }, 400)
 
   const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
     auth: { persistSession: false },
   })
+
+  if (action === 'shown') {
+    if (typeof gift_id !== 'string') return json({ error: 'falta gift_id' }, 400)
+    const { data, error } = await admin.rpc('shown_gift', { p_slug: slug, p_gift: gift_id })
+    if (error || !data) return json({ error: 'Este regalo es privado' }, 404)
+    const g = data as Record<string, unknown>
+    let media_url: string | null = null
+    if (g.media_path) {
+      const { data: signed } = await admin.storage.from('gifts').createSignedUrl(g.media_path as string, 60 * 60)
+      media_url = signed?.signedUrl ?? null
+    }
+    return json({ gift: { ...g, media_path: null, media_url } })
+  }
+
+  if (typeof secret !== 'string') return json({ error: 'faltan datos' }, 400)
 
   if (action === 'delete') {
     if (typeof gift_id !== 'string') return json({ error: 'falta gift_id' }, 400)
