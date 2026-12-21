@@ -10,6 +10,7 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/t/:slug" element={<TreePage />} />
         <Route path="/creador" element={<Creator />} />
+        <Route path="/:slug" element={<TreePage />} />
         <Route path="*" element={<Home />} />
       </Routes>
     </BrowserRouter>

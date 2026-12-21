@@ -27,7 +27,7 @@ export default function Home() {
     const c = parseOwnerCode(code)
     if (!c) return setCodeErr('Ese enlace no se ve bien. Pega tu enlace privado completo.')
     saveOwnerSecret(c.slug, c.secret)
-    nav(`/t/${c.slug}`)
+    nav(`/${c.slug}`)
   }
   const sky = skyFor(cfg.bg)
 
@@ -39,7 +39,7 @@ export default function Home() {
     if (e || !data) return setError('No se pudo crear el árbol. Intenta otra vez.')
     const { slug, secret } = data as { slug: string; secret: string }
     saveOwnerSecret(slug, secret)
-    nav(`/t/${slug}?nuevo=1`)
+    nav(`/${slug}?nuevo=1`)
   }
 
   return (
@@ -64,13 +64,13 @@ export default function Home() {
         {mine.length > 0 && (
           <div className="my-trees">
             <h4>Mis árboles</h4>
-            {mine.map((t) => <a key={t.slug} className="ghost" href={`/t/${t.slug}`}>{t.name ? `El árbol de ${t.name}` : t.slug} · ver regalos</a>)}
+            {mine.map((t) => <a key={t.slug} className="ghost" href={`/${t.slug}`}>{t.name ? `El árbol de ${t.name}` : t.slug} · ver regalos</a>)}
           </div>
         )}
         <details className="owner-link">
           <summary>¿Ya tienes árbol? Ábrelo con tu enlace privado</summary>
           <p className="hint">Si creaste tu árbol en otro celular o compu, pega aquí tu enlace privado para ver tus regalos en este.</p>
-          <input className="code-input" value={code} onChange={(e) => { setCode(e.target.value); setCodeErr(null) }} placeholder="https://…/t/…#k=…" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
+          <input className="code-input" value={code} onChange={(e) => { setCode(e.target.value); setCodeErr(null) }} placeholder="danidad.click/tu-nombre#k=…" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
           {codeErr && <p className="error">{codeErr}</p>}
           {codeOk && <p className="ok">{codeOk}</p>}
           <button className="ghost" onClick={enter}>Entrar</button>

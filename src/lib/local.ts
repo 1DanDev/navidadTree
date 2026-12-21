@@ -32,10 +32,10 @@ export function myTrees(): { slug: string; name: string | null }[] {
 
 /** Código de dueño: "slug-clave". Para entrar desde otro celular o compu. */
 export function ownerCode(slug: string, secret: string) { return `${slug}-${secret}` }
-/** Lee un código de dueño o un enlace de dueño (…/t/slug#k=clave). */
+/** Lee un enlace privado (…/slug#k=clave o …/t/slug#k=clave) o un código "slug-clave". */
 export function parseOwnerCode(text: string): { slug: string; secret: string } | null {
   const t = text.trim()
-  const m = t.match(/\/t\/([a-z0-9]{4,12})#k=([0-9a-f]{48})/) || t.match(/^([a-z0-9]{4,12})-([0-9a-f]{48})$/i)
+  const m = t.match(/\/(?:t\/)?([a-z0-9-]{1,40})#k=([0-9a-f]{48})/i) || t.match(/^([a-z0-9-]{1,40})-([0-9a-f]{48})$/i)
   return m ? { slug: m[1].toLowerCase(), secret: m[2].toLowerCase() } : null
 }
 export function visitorId(): string {

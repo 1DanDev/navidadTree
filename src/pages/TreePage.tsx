@@ -35,7 +35,7 @@ export default function TreePage() {
   const [shownGift, setShownGift] = useState<FullGift | null>(null)
   const isOwner = !!secret
 
-  // Enlace de dueño: /t/slug#k=clave → se guarda en este celular y se quita de la barra.
+  // Enlace privado: /slug#k=clave (o /t/slug#k=clave) → se guarda en este celular y se quita de la barra.
   useEffect(() => {
     const m = location.hash.match(/k=([0-9a-f]{48})/)
     if (m) { saveOwnerSecret(slug, m[1]); setSecret(m[1]); history.replaceState(null, '', location.pathname) }
@@ -79,7 +79,7 @@ export default function TreePage() {
   )
   if (!tree || !cfg) return <div className="page dark center"><div className="loading">Cargando árbol…</div></div>
 
-  const url = `${location.origin}/t/${tree.slug}`
+  const url = `${location.origin}/${tree.slug}`
   const sky = skyFor(cfg.bg)
   const light = sky.light
   const owner = ownerName(tree.name)

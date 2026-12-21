@@ -20,7 +20,7 @@ export default function Creator() {
           <>
             <p className="ok big">Listo, este navegador ya está en modo creador.</p>
             <p className="owner-note">Al abrir tus árboles verás sus regalos desde ya, sin esperar al 25.</p>
-            {mine.map((t) => <Link key={t.slug} className="primary big" to={`/t/${t.slug}`}>{t.name ? `El árbol de ${t.name}` : t.slug}</Link>)}
+            {mine.map((t) => <Link key={t.slug} className="primary big" to={`/${t.slug}`}>{t.name ? `El árbol de ${t.name}` : t.slug}</Link>)}
             {!mine.length && <Link className="primary big" to="/">Crear mi árbol</Link>}
           </>
         ) : <p className="error">Este enlace de creador no es válido.</p>}
