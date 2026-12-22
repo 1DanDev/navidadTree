@@ -12,12 +12,12 @@ const GiftPreview = lazy(() => import('./GiftPreview'))
 
 type Kind = 'preset' | 'message' | 'photo' | 'drawing' | 'voice'
 // Símbolos de texto (\uFE0E evita que el celular los cambie por emoji).
-const KINDS: [Kind, string][] = [['preset', '❝\uFE0E Frase'], ['message', '✉\uFE0E Mensaje'], ['photo', '◉ Foto'], ['drawing', '✎\uFE0E Dibujo'], ['voice', '♪\uFE0E Voz']]
+const KINDS: [Kind, string][] = [['message', '✉\uFE0E Mensaje'], ['preset', '❝\uFE0E Frase'], ['photo', '◉ Foto'], ['drawing', '✎\uFE0E Dibujo'], ['voice', '♪\uFE0E Voz']]
 
 interface Props { slug: string; treeId: string; ownerName: string; mediaOpen: boolean; onClose: () => void; onSent: () => void }
 
 export function GiftDialog({ slug, treeId, ownerName, mediaOpen, onClose, onSent }: Props) {
-  const [kind, setKind] = useState<Kind>('preset')
+  const [kind, setKind] = useState<Kind>('message')
   const [name, setName] = useState(savedName())
   const [wrap, setWrap] = useState(WRAP_COLORS[Math.floor(Math.random() * WRAP_COLORS.length)])
   const [wrapStyle, setWrapStyle] = useState<WrapStyle>('solid')
