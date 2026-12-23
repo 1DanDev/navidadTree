@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { Countdown } from '../components/Countdown'
 import { Customizer } from '../components/Customizer'
 import { Footer } from '../components/Footer'
@@ -7,6 +7,7 @@ import { GiftDialog } from '../components/GiftDialog'
 import { OwnerGift, type FullGift } from '../components/OwnerGift'
 import { ShareSheet } from '../components/ShareSheet'
 import { KeySheet } from '../components/KeySheet'
+import { OwnerCodeForm } from '../components/OwnerCodeForm'
 import { normalizeConfig, ownerName, skyFor, type TreeConfig } from '../lib/config'
 import { creatorKey, formatCode, getOwnerSecret, isShortCode, markClaimed, removeOwnerSecret, saveOwnerSecret, saveTreeName, wasClaimed } from '../lib/local'
 import { msUntilChristmas } from '../lib/time'
@@ -36,6 +37,7 @@ export default function TreePage() {
   const [listOpen, setListOpen] = useState(false)
   const [shownGift, setShownGift] = useState<FullGift | null>(null)
   const isOwner = !!secret
+  const nav = useNavigate()
 
   // Enlace privado: /slug#k=clave (o /t/slug#k=clave) → se guarda en este celular y se quita de la barra.
   useEffect(() => {
@@ -177,6 +179,14 @@ export default function TreePage() {
           <>
             <button className="primary big" onClick={() => setGiftOpen(true)}>+ Dejar un regalo</button>
             <Link className="ghost center-link" to="/">¿Quieres el tuyo? Crea tu árbol</Link>
+            <details className="owner-link">
+              <summary>¿Es tu árbol? Ver mi árbol</summary>
+              <p className="hint">Escribe el código que te dimos al crearlo. Se guarda en este navegador y ya no te lo vuelve a pedir.</p>
+              <OwnerCodeForm button="Ver mi árbol" onOpen={(s, k) => {
+                if (s === slug) { setSecret(k); setToast('Listo, este es tu árbol.') }
+                else nav(`/${s}`)
+              }} />
+            </details>
             {tree.gifts.some((g) => g.shown) && (
               <>
                 <h4 className="shown-title">Regalos que {owner} quiso mostrar</h4>
