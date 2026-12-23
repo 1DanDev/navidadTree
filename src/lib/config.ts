@@ -1,9 +1,10 @@
 export type BaseKind = 'pot' | 'box' | 'skirt'
-export const ORNAMENT_SHAPES = ['sphere', 'cup', 'rubik', 'note', 'basket', 'gamepad', 'mouse', 'keyboard'] as const
+export const ORNAMENT_SHAPES = ['sphere', 'cup', 'rubik', 'note', 'basket', 'gamepad', 'mouse', 'keyboard', 'cat', 'paw'] as const
 export type OrnamentShape = (typeof ORNAMENT_SHAPES)[number]
 export const ORNAMENT_SHAPE_LABELS: Record<OrnamentShape, string> = {
   sphere: 'Esferas', cup: 'Tazas de café', rubik: 'Cubos de Rubik', note: 'Notas musicales',
   basket: 'Balones de básquet', gamepad: 'Controles', mouse: 'Mouse', keyboard: 'Teclados',
+  cat: 'Cabezas de gato', paw: 'Patitas de gato',
 }
 
 export const TOPPERS = ['star', 'bow', 'moon', 'saturn', 'basketball', 'soccer', 'bat', 'coffee', 'helmet', 'book', 'palette', 'flask', 'math', 'physics', 'code', 'none'] as const

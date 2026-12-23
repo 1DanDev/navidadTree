@@ -91,6 +91,31 @@ export function ornamentGeometry(shape: OrnamentShape): { geo: THREE.BufferGeome
         { geo: new THREE.BoxGeometry(0.0008, 0.012, 0.004), color: K, at: [0, 0.009, 0.007] },
         { geo: new THREE.CylinderGeometry(0.0022, 0.0022, 0.002, 10), color: K, at: [0, 0.009, 0.0075], rot: [0, 0, Math.PI / 2] },
       ]) }
+    case 'cat': {
+      const P = '#f6b8c8'
+      const whisk: Part[] = []
+      for (const sx of [-1, 1]) for (const dy of [-0.0025, 0.0015]) whisk.push({ geo: new THREE.BoxGeometry(0.011, 0.0006, 0.0006), color: K, at: [sx * 0.0115, -0.0035 + dy, 0.0125], rot: [0, 0, sx * dy * 40] })
+      return { tint: true, geo: build([
+        { geo: new THREE.SphereGeometry(0.017, 22, 16), color: W, scale: [1.12, 0.95, 0.85] },
+        { geo: new THREE.ConeGeometry(0.0068, 0.013, 4), color: W, at: [-0.0108, 0.0165, 0], rot: [0, Math.PI / 4, 0.38] },
+        { geo: new THREE.ConeGeometry(0.0068, 0.013, 4), color: W, at: [0.0108, 0.0165, 0], rot: [0, Math.PI / 4, -0.38] },
+        { geo: new THREE.ConeGeometry(0.0038, 0.008, 4), color: P, at: [-0.0102, 0.0158, 0.0032], rot: [0, Math.PI / 4, 0.38] },
+        { geo: new THREE.ConeGeometry(0.0038, 0.008, 4), color: P, at: [0.0102, 0.0158, 0.0032], rot: [0, Math.PI / 4, -0.38] },
+        { geo: new THREE.SphereGeometry(0.0026, 10, 8), color: K, at: [-0.0063, 0.0028, 0.0128], scale: [1, 1.25, 0.6] },
+        { geo: new THREE.SphereGeometry(0.0026, 10, 8), color: K, at: [0.0063, 0.0028, 0.0128], scale: [1, 1.25, 0.6] },
+        { geo: new THREE.SphereGeometry(0.0018, 8, 6), color: P, at: [0, -0.0022, 0.0142], scale: [1.3, 0.9, 0.7] },
+        ...whisk,
+      ]) }
+    }
+    case 'paw': {
+      const P = '#f6b8c8'
+      const toes: Part[] = [[-0.0105, 0.0055], [-0.0038, 0.0118], [0.0038, 0.0118], [0.0105, 0.0055]].map(([x, y]) => ({ geo: new THREE.SphereGeometry(0.0034, 12, 8), color: P, at: [x, y, 0.0062], scale: [1, 1.15, 0.5] }))
+      return { tint: true, geo: build([
+        { geo: new THREE.SphereGeometry(0.019, 22, 14), color: W, scale: [1, 1, 0.4] },
+        { geo: new THREE.SphereGeometry(0.0085, 16, 10), color: P, at: [0, -0.0045, 0.0055], scale: [1.2, 0.95, 0.45] },
+        ...toes,
+      ]) }
+    }
     case 'keyboard': {
       const keys: Part[] = []
       for (let r = 0; r < 3; r++) for (let c = 0; c < 8; c++) keys.push({ geo: new THREE.BoxGeometry(0.004, 0.004, 0.002), color: '#f2f2f2', at: [-0.0175 + c * 0.005, 0.005 - r * 0.005, 0.003] })
