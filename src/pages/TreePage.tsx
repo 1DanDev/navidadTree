@@ -178,15 +178,6 @@ export default function TreePage() {
         ) : (
           <>
             <button className="primary big" onClick={() => setGiftOpen(true)}>+ Dejar un regalo</button>
-            <Link className="ghost center-link" to="/">¿Quieres el tuyo? Crea tu árbol</Link>
-            <details className="owner-link">
-              <summary>¿Es tu árbol? Ver mi árbol</summary>
-              <p className="hint">Escribe el código que te dimos al crearlo. Se guarda en este navegador y ya no te lo vuelve a pedir.</p>
-              <OwnerCodeForm button="Ver mi árbol" onOpen={(s, k) => {
-                if (s === slug) { setSecret(k); setToast('Listo, este es tu árbol.') }
-                else nav(`/${s}`)
-              }} />
-            </details>
             {tree.gifts.some((g) => g.shown) && (
               <>
                 <h4 className="shown-title">Regalos que {owner} quiso mostrar</h4>
@@ -197,6 +188,20 @@ export default function TreePage() {
                 </ul>
               </>
             )}
+            <section className="invite" aria-label="Crea tu propio árbol">
+              <p className="invite-text">¿Quieres uno? Ya le agregamos gatitos, créalo aquí :))</p>
+              <p className="invite-note">También puedes dejar fotos, dibujos y audios.</p>
+              <span className="invite-arrow" aria-hidden="true">↓</span>
+              <Link className="ghost invite-cta" to="/">Crear mi árbol</Link>
+              <details className="owner-link invite-owner">
+                <summary>¿Es tu árbol? Ver mi árbol</summary>
+                <p className="hint">Escribe el código que te dimos al crearlo. Se guarda en este navegador y ya no te lo vuelve a pedir.</p>
+                <OwnerCodeForm button="Ver mi árbol" onOpen={(s, k) => {
+                  if (s === slug) { setSecret(k); setToast('Listo, este es tu árbol.') }
+                  else nav(`/${s}`)
+                }} />
+              </details>
+            </section>
           </>
         )}
         <Footer />
