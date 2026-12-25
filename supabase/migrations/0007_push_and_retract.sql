@@ -1,4 +1,5 @@
--- Avisos (web push) al dueño cuando le llega un regalo, y que quien dejó un regalo pueda borrarlo.
+-- Avisos (web push) al dueño cuando le llega un regalo, y que quien dejó un regalo pueda verlo y borrarlo.
+-- Las claves VAPID se guardan aparte en settings (vapid_public / vapid_private), no en el repo.
 
 -- Suscripciones de notificaciones por árbol (una por navegador/celular del dueño).
 create table if not exists public.push_subs (
@@ -59,8 +60,17 @@ begin
   return v_path;
 end $$;
 
+-- Quien dejó el regalo puede volver a ver lo que mandó.
+create or replace function public.my_gift(p_gift uuid, p_visitor text) returns json
+language sql stable security definer set search_path = '' as $$
+  select json_build_object('id', g.id, 'sender_name', g.sender_name, 'kind', g.kind, 'text_content', g.text_content,
+    'media_path', g.media_path, 'wrap_color', g.wrap_color, 'created_at', g.created_at)
+  from public.gifts g where g.id = p_gift and g.visitor_id = p_visitor
+$$;
+
 -- Todo esto lo llaman solo las funciones del servidor.
 revoke all on function public.save_push_sub(text, text, text, text, text) from public, anon, authenticated;
 revoke all on function public.drop_push_sub(text) from public, anon, authenticated;
 revoke all on function public.gift_notice(uuid) from public, anon, authenticated;
 revoke all on function public.retract_gift(uuid, text) from public, anon, authenticated;
+revoke all on function public.my_gift(uuid, text) from public, anon, authenticated;

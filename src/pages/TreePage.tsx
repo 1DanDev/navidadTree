@@ -138,6 +138,11 @@ export default function TreePage() {
     removeSentGift(slug, id); setMine(sentGifts(slug)); setSent(false)
     setToast('Listo, borramos tu regalo.'); load()
   }
+  const openMine = async (id: string) => {
+    const { data, error } = await supabase.functions.invoke('owner-gifts', { body: { slug, action: 'mine', gift_id: id, visitor: visitorId() } })
+    if (error || !data) return setToast('No pudimos abrir tu regalo.')
+    setShownGift((data as { gift: FullGift }).gift)
+  }
   const myGifts = tree.gifts.filter((g) => mine.includes(g.id))
   const myList = myGifts.length > 0 && (
     <div className="mine">
@@ -147,6 +152,7 @@ export default function TreePage() {
           <li key={g.id}>
             <span className="dot" style={{ background: g.wrap_color }} />
             <span className="who">{kindLabel(g.kind)} · de {g.sender_name}</span>
+            <button className="ghost" onClick={() => openMine(g.id)}>Ver</button>
             <button className={'ghost' + (confirmDel === g.id ? ' danger' : '')} onClick={() => retract(g.id)}>{confirmDel === g.id ? '¿Seguro? Borrar' : 'Borrar'}</button>
           </li>
         ))}

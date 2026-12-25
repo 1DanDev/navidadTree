@@ -14,7 +14,15 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } })
 
 const SITE = Deno.env.get('SITE_URL') ?? 'https://danidad.click'
-webpush.setVapidDetails(SITE, Deno.env.get('VAPID_PUBLIC_KEY')!, Deno.env.get('VAPID_PRIVATE_KEY')!)
+// Las claves VAPID viven en la tabla settings (solo la lee el servidor).
+let vapidReady = false
+async function setupVapid(admin: ReturnType<typeof createClient>) {
+  if (vapidReady) return
+  const { data } = await admin.from('settings').select('key, value').in('key', ['vapid_public', 'vapid_private'])
+  const kv = Object.fromEntries((data ?? []).map((r: { key: string; value: string }) => [r.key, r.value]))
+  webpush.setVapidDetails(SITE, kv.vapid_public, kv.vapid_private)
+  vapidReady = true
+}
 
 const KIND: Record<string, string> = {
   preset: 'una frase', message: 'un mensaje', photo: 'una foto', drawing: 'un dibujo', voice: 'una nota de voz',
@@ -51,6 +59,7 @@ Deno.serve(async (req) => {
     const { data, error } = await admin.rpc('gift_notice', { p_gift: body.gift_id })
     if (error || !data) return json({ ok: true, sent: 0 })
     const n = data as { slug: string; sender: string; kind: string; open: boolean; subs: { endpoint: string; p256dh: string; auth: string }[] }
+    await setupVapid(admin)
     const payload = JSON.stringify({
       title: '🎄 ¡Te llegó un regalo!',
       body: `${n.sender} te dejó ${KIND[n.kind] ?? 'un regalo'} bajo tu árbol. ${n.open ? 'Ya puedes abrirlo 🎁' : 'Se abre el 25 🎁'}`,
