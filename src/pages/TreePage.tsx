@@ -10,7 +10,7 @@ import { KeySheet } from '../components/KeySheet'
 import { OwnerCodeForm } from '../components/OwnerCodeForm'
 import { PushToggle } from '../components/PushToggle'
 import { normalizeConfig, ownerName, skyFor, type TreeConfig } from '../lib/config'
-import { creatorKey, formatCode, getOwnerSecret, isShortCode, markClaimed, removeOwnerSecret, removeSentGift, saveOwnerSecret, sentGifts, visitorId, saveTreeName, wasClaimed } from '../lib/local'
+import { creatorKey, formatCode, getOwnerSecret, isShortCode, markClaimed, removeOwnerSecret, removeSentGift, saveOwnerSecret, saveSentGift, sentGifts, visitorId, saveTreeName, wasClaimed } from '../lib/local'
 import { msUntilChristmas } from '../lib/time'
 import { copyText } from '../lib/share'
 import { supabase } from '../lib/supabase'
@@ -46,6 +46,15 @@ export default function TreePage() {
   useEffect(() => {
     const m = location.hash.match(/k=([0-9a-f]{48}|[0-9A-Za-z]{12})(?![0-9A-Za-z])/)
     if (m) { const k = m[1].length === 12 ? m[1].toUpperCase() : m[1]; saveOwnerSecret(slug, k); setSecret(k); history.replaceState(null, '', location.pathname) }
+  }, [slug])
+
+  // Regalos que dejó este navegador, también los de antes de guardar la lista aquí.
+  useEffect(() => {
+    if (!localStorage.getItem('treepass:visitor')) return
+    supabase.functions.invoke('owner-gifts', { body: { slug, action: 'mine-ids', visitor: visitorId() } }).then(({ data }) => {
+      const ids = (data as { ids?: string[] } | null)?.ids
+      if (ids?.length) { ids.forEach((id) => saveSentGift(slug, id)); setMine(sentGifts(slug)) }
+    }).catch(() => {})
   }, [slug])
 
   const load = useCallback(async () => {

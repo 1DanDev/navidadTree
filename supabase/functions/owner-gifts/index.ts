@@ -37,6 +37,12 @@ Deno.serve(async (req) => {
     return json({ gift: { ...g, media_path: null, media_url } })
   }
 
+  if (action === 'mine-ids') {
+    if (typeof body.visitor !== 'string') return json({ error: 'faltan datos' }, 400)
+    const { data } = await admin.rpc('my_gift_ids', { p_slug: slug, p_visitor: body.visitor })
+    return json({ ids: data ?? [] })
+  }
+
   if (action === 'mine') {
     if (typeof gift_id !== 'string' || typeof body.visitor !== 'string') return json({ error: 'faltan datos' }, 400)
     const { data, error } = await admin.rpc('my_gift', { p_gift: gift_id, p_visitor: body.visitor })

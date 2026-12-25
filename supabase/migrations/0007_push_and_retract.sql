@@ -68,9 +68,17 @@ language sql stable security definer set search_path = '' as $$
   from public.gifts g where g.id = p_gift and g.visitor_id = p_visitor
 $$;
 
+-- Ids de los regalos que este visitante dejó en un árbol (incluye los de antes de esta versión).
+create or replace function public.my_gift_ids(p_slug text, p_visitor text) returns json
+language sql stable security definer set search_path = '' as $$
+  select coalesce(json_agg(g.id), '[]'::json) from public.gifts g join public.trees t on t.id = g.tree_id
+  where t.slug = p_slug and g.visitor_id = p_visitor
+$$;
+
 -- Todo esto lo llaman solo las funciones del servidor.
 revoke all on function public.save_push_sub(text, text, text, text, text) from public, anon, authenticated;
 revoke all on function public.drop_push_sub(text) from public, anon, authenticated;
 revoke all on function public.gift_notice(uuid) from public, anon, authenticated;
 revoke all on function public.retract_gift(uuid, text) from public, anon, authenticated;
 revoke all on function public.my_gift(uuid, text) from public, anon, authenticated;
+revoke all on function public.my_gift_ids(text, text) from public, anon, authenticated;
