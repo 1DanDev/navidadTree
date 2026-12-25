@@ -159,3 +159,11 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .invite-owner summary::-webkit-details-marker { display: none; }
 .invite-owner[open] summary { margin-bottom: 6px; }
 .invite-owner .hint, .invite-owner .code-form { text-align: left; }
+.push-toggle.on { opacity: .8; font-size: 14px; }
+.push-hint { text-align: center; }
+.mine { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.mine h4 { margin: 6px 0 0; text-align: center; font-size: 14px; }
+.mine li { display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); font-size: 14px; }
+.mine li span.who { flex: 1; }
+.mine li button { padding: 6px 10px; font-size: 13px; }
+.mine ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }

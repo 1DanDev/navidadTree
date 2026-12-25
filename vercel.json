@@ -1,6 +1,7 @@
 {
-  "rewrites": [{ "source": "/((?!assets/|models/|favicon).*)", "destination": "/index.html" }],
+  "rewrites": [{ "source": "/((?!assets/|models/|icons/|favicon|sw\\.js|manifest\\.webmanifest).*)", "destination": "/index.html" }],
   "headers": [
+    { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }, { "key": "Service-Worker-Allowed", "value": "/" }] },
     { "source": "/models/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }
   ]
 }

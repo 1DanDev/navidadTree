@@ -8,8 +8,9 @@ import { OwnerGift, type FullGift } from '../components/OwnerGift'
 import { ShareSheet } from '../components/ShareSheet'
 import { KeySheet } from '../components/KeySheet'
 import { OwnerCodeForm } from '../components/OwnerCodeForm'
+import { PushToggle } from '../components/PushToggle'
 import { normalizeConfig, ownerName, skyFor, type TreeConfig } from '../lib/config'
-import { creatorKey, formatCode, getOwnerSecret, isShortCode, markClaimed, removeOwnerSecret, saveOwnerSecret, saveTreeName, wasClaimed } from '../lib/local'
+import { creatorKey, formatCode, getOwnerSecret, isShortCode, markClaimed, removeOwnerSecret, removeSentGift, saveOwnerSecret, sentGifts, visitorId, saveTreeName, wasClaimed } from '../lib/local'
 import { msUntilChristmas } from '../lib/time'
 import { copyText } from '../lib/share'
 import { supabase } from '../lib/supabase'
@@ -36,6 +37,8 @@ export default function TreePage() {
   const [editing, setEditing] = useState(false)
   const [listOpen, setListOpen] = useState(false)
   const [shownGift, setShownGift] = useState<FullGift | null>(null)
+  const [mine, setMine] = useState<string[]>(() => sentGifts(slug))
+  const [confirmDel, setConfirmDel] = useState<string | null>(null)
   const isOwner = !!secret
   const nav = useNavigate()
 
@@ -127,6 +130,30 @@ export default function TreePage() {
     if (error) setToast('No se pudo borrar'); else { setOpened(null); load() }
   }
 
+  const retract = async (id: string) => {
+    if (confirmDel !== id) { setConfirmDel(id); return }
+    setConfirmDel(null)
+    const { error } = await supabase.functions.invoke('owner-gifts', { body: { slug, action: 'retract', gift_id: id, visitor: visitorId() } })
+    if (error) { setToast('No se pudo borrar tu regalo. Intenta otra vez.'); return }
+    removeSentGift(slug, id); setMine(sentGifts(slug)); setSent(false)
+    setToast('Listo, borramos tu regalo.'); load()
+  }
+  const myGifts = tree.gifts.filter((g) => mine.includes(g.id))
+  const myList = myGifts.length > 0 && (
+    <div className="mine">
+      <h4>{myGifts.length === 1 ? 'Tu regalo en este árbol' : 'Tus regalos en este árbol'}</h4>
+      <ul>
+        {myGifts.map((g) => (
+          <li key={g.id}>
+            <span className="dot" style={{ background: g.wrap_color }} />
+            <span className="who">{kindLabel(g.kind)} · de {g.sender_name}</span>
+            <button className={'ghost' + (confirmDel === g.id ? ' danger' : '')} onClick={() => retract(g.id)}>{confirmDel === g.id ? '¿Seguro? Borrar' : 'Borrar'}</button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+
   return (
     <div className={'page ' + (light ? 'light' : 'dark')} style={{ background: sky.css }}>
       <header className="top">
@@ -154,6 +181,7 @@ export default function TreePage() {
               <p className="owner-note">{locked ? 'Tus regalos se abren el 25 de diciembre. Mientras, ya puedes ver quién te dejó algo.' : 'Es tu árbol: ya puedes abrir tus regalos.'}</p>
               <button className="primary big" onClick={() => setListOpen(true)}>▣ Ver mis regalos ({tree.gifts.length})</button>
               <button className="ghost big-ghost" onClick={() => setShare(true)}>↗ Compartir en historia</button>
+              <PushToggle slug={slug} secret={secret!} onToast={setToast} />
               <div className="row">
                 <button className="ghost" onClick={() => setEditing(true)}>✎{'\uFE0E'} Editar árbol</button>
                 <button className="ghost" onClick={() => setGiftOpen(true)}>+ Dejarme un regalo</button>
@@ -174,6 +202,7 @@ export default function TreePage() {
             <p className="ok big">¡Tu regalo ya está bajo el árbol!</p>
             <Link className="primary big" to="/">Crea tu propio árbol</Link>
             <button className="ghost" onClick={() => { setSent(false); setGiftOpen(true) }}>Dejar otro regalo</button>
+            {myList}
           </>
         ) : (
           <>
@@ -188,6 +217,7 @@ export default function TreePage() {
                 </ul>
               </>
             )}
+            {myList}
             <section className="invite" aria-label="Crea tu propio árbol">
               <p className="invite-text">¿Quieres uno? Ya le agregamos gatitos, créalo aquí :))</p>
               <p className="invite-note">También puedes dejar fotos, dibujos y audios.</p>
@@ -211,7 +241,7 @@ export default function TreePage() {
         <GiftDialog
           slug={tree.slug} treeId={tree.id} ownerName={owner} mediaOpen={tree.media_open}
           onClose={() => setGiftOpen(false)}
-          onSent={() => { setGiftOpen(false); setSent(!isOwner); load(); if (isOwner) setToast('Regalo agregado') }}
+          onSent={() => { setGiftOpen(false); setSent(!isOwner); setMine(sentGifts(slug)); load(); if (isOwner) setToast('Regalo agregado') }}
         />
       )}
       {keyOpen && isOwner && <KeySheet secret={secret!} url={url} onClose={() => { setKeyOpen(false); setShare(true) }} />}

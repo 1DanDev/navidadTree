@@ -1,6 +1,6 @@
 import { lazy, Suspense, useRef, useState } from 'react'
 import { GIFT_SHAPES, RIBBON_COLORS, WRAP_COLORS, WRAP_STYLES, type GiftShape, type WrapStyle } from '../lib/config'
-import { savedName, saveName, visitorId } from '../lib/local'
+import { savedName, saveName, saveSentGift, visitorId } from '../lib/local'
 import { compressPhoto, exportCanvas, extFor, MAX_BYTES } from '../lib/media'
 import { PRESET_LABELS, randomPreset, type PresetStyle } from '../lib/presets'
 import { supabase } from '../lib/supabase'
@@ -84,11 +84,16 @@ export function GiftDialog({ slug, treeId, ownerName, mediaOpen, onClose, onSent
         p_slug: slug, p_sender: name.trim().slice(0, 30), p_visitor: visitorId(), p_kind: kind,
         p_text: content, p_media_path: path, p_wrap: wrap,
       }
-      let { error: e } = await supabase.rpc('add_gift', { ...args, p_style: wrapStyle, p_size: size, p_shape: shape, p_ribbon: ribbon })
+      let { data: id, error: e } = await supabase.rpc('add_gift', { ...args, p_style: wrapStyle, p_size: size, p_shape: shape, p_ribbon: ribbon })
       // Si la base de datos aún no tiene envolturas y tamaños, guarda el regalo sin ellos.
-      if (e && /function|schema cache/i.test(e.message)) ({ error: e } = await supabase.rpc('add_gift', args))
+      if (e && /function|schema cache/i.test(e.message)) ({ data: id, error: e } = await supabase.rpc('add_gift', args))
       if (e) throw new Error(e.message)
       saveName(name.trim())
+      if (typeof id === 'string') {
+        saveSentGift(slug, id)
+        // Aviso navideño al dueño (si lo activó). No esperamos la respuesta.
+        supabase.functions.invoke('push', { body: { action: 'notify', gift_id: id } }).catch(() => {})
+      }
       onSent()
     } catch (e) {
       setError((e as Error).message)
