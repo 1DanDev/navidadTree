@@ -65,3 +65,19 @@ export function markClaimed(slug: string) {
 export function normalizeCode(t: string) { return t.toUpperCase().replace(/[^0-9A-Z]/g, '') }
 export function isShortCode(secret: string) { return /^[0-9A-Z]{12}$/.test(secret) }
 export function formatCode(secret: string) { return isShortCode(secret) ? secret.match(/.{4}/g)!.join('-') : secret }
+
+// Regalos que este navegador dejó, para poder borrarlos: { slug: [ids] }.
+const SENT_KEY = 'treepass:sent'
+function readSent(): Record<string, string[]> {
+  try { return JSON.parse(localStorage.getItem(SENT_KEY) || '{}') } catch { return {} }
+}
+export function sentGifts(slug: string): string[] { return readSent()[slug] ?? [] }
+export function saveSentGift(slug: string, id: string) {
+  const all = readSent(); all[slug] = [...new Set([...(all[slug] ?? []), id])]
+  localStorage.setItem(SENT_KEY, JSON.stringify(all))
+}
+export function removeSentGift(slug: string, id: string) {
+  const all = readSent(); all[slug] = (all[slug] ?? []).filter((x) => x !== id)
+  if (!all[slug].length) delete all[slug]
+  localStorage.setItem(SENT_KEY, JSON.stringify(all))
+}
